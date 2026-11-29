@@ -24,6 +24,130 @@ export interface Article {
 
 export const articles: Article[] = [
   {
+    slug: 'hosting-42-sites-on-one-vercel-bill',
+    title: '42 sites, one $20 bill',
+    description:
+      'Three of my 42 Vercel projects pushed the team past every Hobby limit that matters in October 2026: $17.23 of usage at Pro list prices over 13 October to 12 November, 88% of it from genome-of-games, lace-luxx.com and top-github-users, and seven meters over their caps. On 24 November I moved to Pro and made one config change per meter. Usage excluding builds fell from $0.52 a day to about $0.18. Pro at a flat $20, about $0.48 per site, is the realistic floor: the storefront is a business, and Hobby is non-commercial only.',
+    date: '2026-11-30',
+    readMinutes: 5,
+    logos: ['Vercel'],
+    series: 'Field Notes',
+    body: `
+<aside class="tldr">
+<p class="tldr-label">In 30 seconds</p>
+<ul>
+<li><strong>What:</strong> 42 Vercel projects on one team, all free on the Hobby plan until October 2026. Then three of them pushed seven meters past their limits.</li>
+<li><strong>The math:</strong> $17.23 of usage at Pro list prices from 13 October to 12 November. Three projects were 88% of it; the other 37 cost $2.01 together.</li>
+<li><strong>How:</strong> moved to Pro on 24 November and made one config change per meter. Usage excluding builds fell from $0.52 a day to about $0.18.</li>
+<li><strong>The cost:</strong> a flat $20 a month, about $0.48 per site. The POST burst still needs a firewall rule, and Hobby is off the table anyway because the storefront is a business.</li>
+</ul>
+</aside>
+
+<p>I run 42 Vercel projects on one team: a resale storefront (lace-luxx.com), a newsletter, a GitHub data site, games and a long tail of experiments. Until October, all of it fit on Vercel's free Hobby plan. Then three projects broke that.</p>
+
+<p>This is what the meters showed, what I changed, and what hosting costs now. Every figure is from Vercel's own billing data for the team, priced at Pro list rates so the numbers mean something even for the days the team was still on Hobby.</p>
+
+<h2>One endpoint turned a quiet month into a bill</h2>
+
+<p>Vercel's billing record for the team starts on 13 October. On 18 October, POST requests to one MCP endpoint on genome-of-games started arriving at about 140,000 a day and kept going until 3 November. Those 17 days produced 2.37M of the month's 2.48M function invocations.</p>
+
+<p>Something on the other end of the internet found the endpoint and kept calling it. Because an MCP route is a serverless function, every request was a billable invocation and a CDN request on top. The rest of the team's traffic barely registers against it.</p>
+
+<p>Over 13 October to 12 November the team used <strong>$17.23</strong> of usage at Pro list prices. The peak day was 21 October at $1.11.</p>
+
+<figure>
+<img src="/images/essays/vercel-bill-fig1-daily.svg" alt="Bar chart of Vercel usage cost per billing day from 13 October to 28 November 2026 at Pro list prices. Days before 18 October sit between $0.22 and $0.43. The genome-of-games POST burst from 18 October to 3 November lifts most days above $0.50, peaking at $1.11 on 21 October. 13 to 23 November is not drawn. After the fixes on 24 November the days read $0.59, $0.31, $0.21 and $0.45." loading="lazy" decoding="async" />
+<figcaption>Usage cost per billing day, Pro list prices before the $20 included credit, subscription line excluded. 13–23 November is not drawn because per-day figures were not pulled for those days. 28 November includes $0.29 of build minutes.</figcaption>
+</figure>
+
+<h2>Three projects, three different meters</h2>
+
+<p>The money was concentrated, and each of the three heavy projects stressed a different meter. That matters, because it means there was no single fix. A function-invocation problem, an image problem and a crawler problem each needed their own change.</p>
+
+<div class="tbl"><table>
+<thead><tr><th>Project</th><th>31-day cost</th><th>What drove it</th></tr></thead>
+<tbody>
+<tr><td>genome-of-games</td><td>$6.61</td><td>2.36M function invocations and 2.4M CDN requests from the POST burst</td></tr>
+<tr><td>women-luxury-resale (lace-luxx.com)</td><td>$5.67</td><td>22,466 image transformations, ISR writes, a full build for every data commit</td></tr>
+<tr><td>top-github-users</td><td>$2.93</td><td>1.1M ISR reads and 8.4 GB origin transfer, mostly crawlers</td></tr>
+<tr><td>37 other projects</td><td>$2.01</td><td>Build minutes and deployment storage</td></tr>
+</tbody>
+</table></div>
+
+<p>Three projects were 88% of the cost. Seventeen projects rounded to $0.00.</p>
+
+<p>The storefront's bill is the one I should have seen coming. Every product photo was being transformed into whatever size and format a visitor's browser asked for, and every data commit from the posting engine kicked off a full build. Neither is a traffic problem. Both are configuration I had never looked at because Hobby never sent a bill.</p>
+
+<figure>
+<img src="/images/essays/vercel-bill-fig2-projects.svg" alt="Horizontal bar chart of 31-day Vercel usage cost by project. genome-of-games $6.61, women-luxury-resale (lace-luxx.com) $5.67, top-github-users $2.93, and the 37 other projects $2.01 together." loading="lazy" decoding="async" />
+<figcaption>Cost by project, 13 October to 12 November. Vercel's own per-project attribution.</figcaption>
+</figure>
+
+<h2>Why Hobby stopped working</h2>
+
+<p>Hobby is free, but each meter has a monthly cap, and the caps are enforced per team, not per project. One project blowing through a meter puts every project on the team at risk of a pause. Over those 31 days the team went over on seven of them:</p>
+
+<ul>
+<li>Image transformations: 4.5× the limit</li>
+<li>Image cache writes: 3.2×</li>
+<li>CDN requests: 3.0×</li>
+<li>Function invocations: 2.5×</li>
+<li>Fluid active CPU: 2.2×</li>
+<li>Fast origin transfer: 1.5×</li>
+<li>ISR reads: 1.2×</li>
+</ul>
+
+<p>The first two belong to the storefront. The next three are the POST burst. The last two are crawlers walking top-github-users. Reading the list that way is what turned a vague "we went over" into a short to-do list.</p>
+
+<figure>
+<img src="/images/essays/vercel-bill-fig3-meters.svg" alt="Horizontal bar chart of 31-day usage as a multiple of each Hobby monthly limit, with a dashed line at the limit. Seven meters are over: image transformations 4.5 times, image cache writes 3.2, CDN requests 3.0, function invocations 2.5, Fluid active CPU 2.2, fast origin transfer 1.5, ISR reads 1.2. ISR writes, image cache reads and fast data transfer are under." loading="lazy" decoding="async" />
+<figcaption>Bars show 31-day usage divided by the Hobby monthly limit. The dashed line marks the limit.</figcaption>
+</figure>
+
+<h2>What I changed on 24 November</h2>
+
+<p>I moved the team to Pro to keep the sites up and shipped one small config change per meter. None of them took more than a few lines.</p>
+
+<p><strong>Images.</strong> lace-luxx.com serves WebP only, with a 31-day cache, so each photo is transformed about once a month. That addresses image transformations and image cache writes at the same time: one format means one transformation per photo, and a long cache means it is not repeated.</p>
+
+<p><strong>Builds.</strong> Commits whose subject ends in <code>[skip ci]</code> no longer trigger a Vercel build. The posting engine's data commits use it. A data commit does not change the site's code, so a full rebuild for each one was pure waste.</p>
+
+<p><strong>Crawlers.</strong> top-github-users returns 403 to named AI and SEO crawlers on profile, city and country pages. Those pages exist for people. A crawler reading every profile page is what ISR reads and origin transfer were measuring.</p>
+
+<p><strong>The MCP endpoint.</strong> GET is now static. POSTs still need a <a href="https://vercel.com/docs/vercel-firewall">Vercel Firewall</a> rule, because rules in <code>vercel.json</code> didn't match them on previews. This is the one fix that is not done, and it is the one that caused the biggest number.</p>
+
+<h2>Result</h2>
+
+<p>Before the fixes the steady rate was $0.52 a day ($15.46 per 30 days). Across the four full billing days measured since, usage excluding builds averaged <strong>$0.18 a day</strong>, about $5.44 per 30 days. Builds now decide the rest: $0.42 on the day of the fixes, $0.01 on quiet days, $0.29 on 28 November.</p>
+
+<div class="tbl"><table>
+<thead><tr><th>Billing day (from 3 AM ET)</th><th>Usage</th><th>Builds</th><th>Excl. builds</th></tr></thead>
+<tbody>
+<tr><td>Tue 24 Nov (fix day)</td><td>$0.59</td><td>$0.42</td><td>$0.17</td></tr>
+<tr><td>Wed 25 Nov</td><td>$0.31</td><td>$0.11</td><td>$0.20</td></tr>
+<tr><td>Thu 26 Nov</td><td>$0.21</td><td>$0.01</td><td>$0.20</td></tr>
+<tr><td>Sat 28 Nov</td><td>$0.45</td><td>$0.29</td><td>$0.16</td></tr>
+</tbody>
+</table></div>
+
+<p>27 November is left out because it was read mid-day.</p>
+
+<p>Four days is not a month, and I am not treating it as one. What the four days show is that the usage line is flat and low once the three fixes are in, and that the day-to-day variation is now almost entirely build minutes, which I control by how often I push.</p>
+
+<h2>Hobby, or $20 for everything?</h2>
+
+<p>At this rate the team uses roughly $5 to $12 per 30 days, inside Pro's $20 included credit. Pro costs a flat $20 a month, about $0.48 per site.</p>
+
+<p>Going back to $0 needs two things: a full billing month with every Hobby meter under 70% of its limit, and the firewall rule in place. Even then, Vercel's <a href="https://vercel.com/docs/limits/fair-use-guidelines">fair-use guidelines</a> limit Hobby to non-commercial use, and the storefront is a business. So $20 a month for all 42 sites is the realistic floor, and a good deal.</p>
+
+<p>The part I would tell anyone running a lot of small projects on one team: the free tier is not free in the sense of unmetered. It is free until any one project on the team is noticed by something that does not sleep, and then the whole team is on the clock. Twenty dollars buys the right to not care which project that is.</p>
+
+<p>Usage on most of these sites is low, and getting them in front of people is its own ongoing question. This was about keeping hosting from being one.</p>
+
+<p><em>Source: Vercel billing charges API, read 24–29 November 2026; Pro list prices before the included credit.</em></p>
+`,
+  },
+  {
     slug: 'the-api-key-made-it-worse',
     title: 'The API Key Made It Worse: 9 of 10 Builds Throttled at 1 Request per Second, and the 30-Day Cache That Makes It Not Matter',
     description:
