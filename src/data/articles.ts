@@ -28,7 +28,7 @@ export const articles: Article[] = [
     title: '42 sites, one $20 bill',
     description:
       'Three of my 42 Vercel projects pushed the team past every Hobby limit that matters in October 2026: $17.23 of usage at Pro list prices over 13 October to 12 November, 88% of it from genome-of-games, lace-luxx.com and top-github-users, and seven meters over their caps. On 24 November I moved to Pro and made one config change per meter. Usage excluding builds fell from $0.52 a day to about $0.18. Pro at a flat $20, about $0.48 per site, is the realistic floor: the storefront is a business, and Hobby is non-commercial only.',
-    date: '2026-11-30',
+    date: '2026-11-28',
     readMinutes: 5,
     logos: ['Vercel'],
     series: 'Field Notes',
