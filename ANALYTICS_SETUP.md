@@ -4,7 +4,7 @@ Three layers, all optional at build time, none hardcoded in the bundle.
 
 | Layer | Where it initialises | Gate | What it gives |
 |---|---|---|---|
-| Vercel Analytics | `<Analytics />` in `src/App.tsx` | Always on (Vercel-hosted) | Page views + the custom events below, in the Vercel dashboard |
+| Vercel Analytics | `<Analytics />` in `src/App.tsx` | **Not enabled on the Vercel project** (checked 2026-12-01: Web Analytics returns not-found for every project on the team), so these calls currently go nowhere | Would give page views + the custom events below, in the Vercel dashboard |
 | Google Analytics 4 | `initGA()` from `src/utils/analytics.ts` | `REACT_APP_GA_MEASUREMENT_ID` | Search Console linkage, GA reports |
 | PostHog | `initPostHog()` from `src/utils/posthog.ts` | `REACT_APP_POSTHOG_KEY` | Referrer report, funnels, web vitals; the SDK is imported lazily on idle and talks to the first-party `/ingest` proxy (see below) |
 
@@ -47,6 +47,30 @@ which Brave Shields, uBlock and Safari content blockers drop. Two fixes:
 - **`/ingest/*`** is a reverse proxy to PostHog US, defined in `vercel.json` ahead of the
   filesystem handler. posthog-js uses it as `api_host`, so the analytics events that feed the
   experiments and path funnels are no longer dropped by blockers either.
+
+## Humans, bots and us (`/api/stats`)
+
+Every site in the PostHog project reports into the same `/websites` numbers, and every pageview is
+classified once, in `api/stats.ts` (`kindExpr`):
+
+| Kind | Rule | Counted as |
+|---|---|---|
+| `internal` | the person has ever carried `is_internal: true`, **or** the request IP matches `POSTHOG_INTERNAL_IPS` | nothing; dropped |
+| `bot` | `$browser_type = 'bot'` (posthog-js with `opt_out_useragent_filter: true`), a bot-like user agent, or Chrome/Edge/Firefox ~24 releases out of date | `bots`, never `views`/`visitors` |
+| `human` | everything else | `views`, `visitors`, time on site |
+
+Preview deploys (`*-git-*`, `*-makaminski1337.vercel.app`), `localhost` and the
+`kaminski-portfolio-1337.vercel.app` alias are dropped before classification.
+
+- **Mark your own browser:** open any tracked site once with `?ph_internal=1` (undo with
+  `?ph_internal=0`). The flag lives in that browser's localStorage, so do it per browser and device.
+  lace-luxx sets the same `is_internal` property for its admin users.
+- **`POSTHOG_INTERNAL_IPS`** (Production env, never committed: this repo is public):
+  comma-separated; an entry ending in `:` or `.` is a prefix, e.g. a home IPv6 `/64`.
+- **Why the stale-browser rule:** on 2026-12-01, 3,192 of genome-of-games' 3,958 pageviews were
+  single-page "direct" visits, each from its own IP, claiming Chrome 118-120, Edge 119-120 or
+  Firefox 120-121 (late-2023 builds). Before this change the site showed 3,691 visitors; the human
+  count is 499. Our own traffic was 42% of this site's pageviews (164 of 391).
 
 ## Visitor paths
 

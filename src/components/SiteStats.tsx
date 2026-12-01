@@ -17,9 +17,12 @@ export const PERIODS: { key: Period; label: string; long: string }[] = [
 ];
 
 export interface SiteRow {
+  /** Human pageviews: bots and our own visits are excluded server-side. */
   views: number;
   visitors: number;
   seconds: number;
+  /** Bot pageviews, reported separately. Optional so an older cached payload still parses. */
+  bots?: number;
 }
 export interface ProductRow {
   views: number;
@@ -146,12 +149,13 @@ export const StatsStrip: React.FC<{ kind: 'sites'; hosts: string[] } | { kind: '
     const views = rows.reduce((a, r) => a + r.views, 0);
     const visitors = rows.reduce((a, r) => a + r.visitors, 0);
     const seconds = rows.reduce((a, r) => a + r.seconds, 0);
+    const bots = rows.reduce((a, r) => a + (r.bots || 0), 0);
     const reporting = rows.filter((r) => r.views > 0).length;
     return (
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.02] px-5 py-4">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-          <Stat icon={<Eye size={15} />} value={fmtCount(views)} label={`Page views, ${long.toLowerCase()}`} />
-          <Stat icon={<Users size={15} />} value={fmtCount(visitors)} label={`Unique visitors, ${long.toLowerCase()}`} />
+          <Stat icon={<Eye size={15} />} value={fmtCount(views)} label={`Page views from people, ${long.toLowerCase()} (${fmtCount(bots)} bot views and our own visits excluded)`} />
+          <Stat icon={<Users size={15} />} value={fmtCount(visitors)} label={`Unique human visitors, ${long.toLowerCase()}`} />
           <Stat icon={<Clock size={15} />} value={fmtTime(seconds)} label={`Time on site, ${long.toLowerCase()}`} />
           <span className="text-xs text-white/40">
             {reporting} of {props.hosts.length} sites reporting · {long}
@@ -186,8 +190,8 @@ export const SiteCardStats: React.FC<{ host: string }> = ({ host }) => {
   if (!row || row.views === 0) return null;
   return (
     <div className="mb-3 flex items-center gap-4 text-xs">
-      <Stat icon={<Eye size={13} />} value={fmtCount(row.views)} label="Page views" />
-      <Stat icon={<Users size={13} />} value={fmtCount(row.visitors)} label="Unique visitors" />
+      <Stat icon={<Eye size={13} />} value={fmtCount(row.views)} label={`Page views from people (${fmtCount(row.bots || 0)} bot views excluded)`} />
+      <Stat icon={<Users size={13} />} value={fmtCount(row.visitors)} label="Unique human visitors" />
       <Stat icon={<Clock size={13} />} value={fmtTime(row.seconds)} label="Time on site" />
     </div>
   );
