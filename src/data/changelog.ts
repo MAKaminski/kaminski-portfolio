@@ -239,7 +239,7 @@ const shipped: ChangeEntry[] = [
       'Two marketplaces in one week. YardLine is a roster-gated prospecting CRM for heavy-duty truck salvage yards around metro Atlanta; VendorLink pairs event organizers with local vendors through profiles, one-click applications, digital contracts and payment.',
     links: [
       { label: 'yard-line.vercel.app', href: 'https://yard-line.vercel.app' },
-      { label: 'vendor-link-web.vercel.app', href: 'https://vendor-link-web.vercel.app' },
+      { label: 'vendor-link-web-sepia.vercel.app', href: 'https://vendor-link-web-sepia.vercel.app' },
     ],
     tags: ['Next.js', 'Supabase', 'Marketplace'],
   },

@@ -136,7 +136,7 @@ export const sites: Site[] = [
   },
   {
     name: 'VendorLink',
-    url: 'https://vendor-link-web.vercel.app',
+    url: 'https://vendor-link-web-sepia.vercel.app',
     image: '/images/sites/vendor-link-web.webp',
     category: 'Marketplace · SaaS',
     description:
