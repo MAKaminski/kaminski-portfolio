@@ -17,6 +17,23 @@ export const POSTHOG_KEY = process.env.REACT_APP_POSTHOG_KEY;
 // blockers silently dropped every event, including lead sign-ups.
 export const POSTHOG_HOST = '/ingest';
 
+/**
+ * Our own visits. Open any page with ?ph_internal=1 once per browser (and
+ * ?ph_internal=0 to undo); every later event carries is_internal: true and
+ * /api/stats drops the whole person. Same property name lace-luxx already uses
+ * for its admin users, so one rule covers every site in the project.
+ */
+const readInternalFlag = (): boolean => {
+  try {
+    const q = new URLSearchParams(window.location.search).get('ph_internal');
+    if (q === '1') window.localStorage.setItem('ph_internal', '1');
+    if (q === '0') window.localStorage.removeItem('ph_internal');
+    return window.localStorage.getItem('ph_internal') === '1';
+  } catch {
+    return false;
+  }
+};
+
 const load = (): Promise<PostHog | null> => {
   if (!POSTHOG_KEY || typeof window === 'undefined') return Promise.resolve(null);
   if (!loading) {
@@ -29,7 +46,11 @@ const load = (): Promise<PostHog | null> => {
         persistence: 'localStorage+cookie',
         disable_session_recording: true,
         autocapture: false,
+        // Keep crawler traffic but tag it $browser_type: 'bot', so /api/stats
+        // can report humans and bots separately instead of silently guessing.
+        opt_out_useragent_filter: true,
       });
+      posthog.register({ is_internal: readInternalFlag(), site: 'kaminski-portfolio' });
       client = posthog;
       return posthog;
     });
