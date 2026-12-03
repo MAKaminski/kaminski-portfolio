@@ -53,6 +53,19 @@ export const KIND_LABELS: Record<ChangeKind, string> = {
  */
 const shipped: ChangeEntry[] = [
   {
+    date: '2026-12-03',
+    kind: 'tool',
+    title: 'Lineage — git log --graph for research papers',
+    summary:
+      'Swap arxiv.org for lineage-graph.vercel.app in any paper link and see the idea branches that merged into it, who they came from (blame) and how much of the paper each one owns (stakes). Type a researcher\'s name for their works on a timeline. No AI model on the request path; every number is a rule you can check. Open source, with a one-minute tour on the homepage.',
+    links: [
+      { label: 'Case study', href: '/projects/lineage' },
+      { label: 'Live', href: 'https://lineage-graph.vercel.app' },
+      { label: 'MAKaminski/lineage', href: 'https://github.com/MAKaminski/lineage' },
+    ],
+    tags: ['TypeScript', 'Next.js', 'Vercel', 'Open source'],
+  },
+  {
     date: '2026-11-11',
     kind: 'tool',
     title: 'goodwill-mcp — log a donation from a receipt photo, get Form 8283 rows at year end',
