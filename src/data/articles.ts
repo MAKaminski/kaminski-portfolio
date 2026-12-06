@@ -24,6 +24,117 @@ export interface Article {
 
 export const articles: Article[] = [
   {
+    slug: 'quote-or-nothing',
+    title: '29 of 30 Was a Fail: Quote or Nothing for a Document Extractor',
+    description:
+      'lottrace, the part-origin ledger I pushed to GitHub over 2026-12-02 to 2026-12-04 (14 commits), reads supplier documents with Claude Haiku 5.5 and lets code decide what each reading is worth. The extractor\'s pass bar is a pair: at least 95% origin match and zero invented origins on 30 documents, 11 of which have no origin statement at all. Prompt v3 scored 29 of 30, 96.7%, above the line, and failed, because the one miss was a country the document never stated; v4 scored 30 of 30 with 0 invented, review routing 30 of 30, for about $0.01 a run. The rule is quote or nothing: a non-null origin needs a sentence found word for word in the document or code throws the origin away in under 3 ms, invoices and packing lists are forced to null, hedge words cap confidence at 0.75 and under 0.80 a person confirms. Costs admitted: the code check cannot tell a real address line from a real origin sentence, 21 of the 30 eval cases were written by the same session that wrote the prompt, no production document has been read yet, and 8 of 30 readings still stop for a human.',
+    date: '2026-12-06',
+    readMinutes: 8,
+    logos: ['Claude', 'TypeScript', 'Supabase', 'Vercel'],
+    series: 'Field Notes',
+    body: `
+<aside class="tldr">
+<p class="tldr-label">In 30 seconds</p>
+<ul>
+<li><strong>What:</strong> <a href="https://github.com/MAKaminski/lottrace">lottrace</a> reads supplier documents with Claude Haiku 5.5 and lets code decide what each reading is worth. The extractor's pass bar is a pair: at least 95% origin match <em>and</em> zero invented origins on 30 documents.</li>
+<li><strong>The math:</strong> prompt v3 scored 29 of 30, 96.7%, above the line, and failed, because the one miss was a country the document never stated. v4 scored 30 of 30, 0 invented, review routing 30 of 30, for about $0.01 a run.</li>
+<li><strong>How:</strong> "quote or nothing." A non-null origin must come with a sentence found word for word in the document, or code throws the origin away before anything is stored. Invoices and packing lists are forced to null. Hedge words cap confidence at 0.75; under 0.80 a person confirms.</li>
+<li><strong>The cost:</strong> the code check runs in under 3 ms but cannot tell a real address line from a real origin sentence. Only the eval's 11 null-answer cases hold that line, 21 of the 30 cases were written by the same session that wrote the prompt, and 8 of 30 readings still need a human.</li>
+</ul>
+</aside>
+
+<p>A document extractor scored 29 of 30 and failed. The pass bar was 95%. It cleared it. The one miss was an invented country of origin, and the bar for invented origins is zero.</p>
+
+<p>The conclusion first: <strong>an extractor's accuracy is a pair of numbers, and the second one is the count of answers it made up.</strong> One number hides the other. Code can make one kind of invention impossible to store; the eval has to catch the rest, and the set has to be built so that "nothing here" is the right answer often enough to matter.</p>
+
+<p>The tool is <a href="https://github.com/MAKaminski/lottrace">lottrace</a>, public, 14 commits from 2026-12-02 to 2026-12-04, live at <a href="https://lottrace-makaminski1337.vercel.app/">lottrace-makaminski1337.vercel.app</a>. It tells a small defense supplier, lot by lot, which parts it can prove are clear to ship under <a href="https://www.acquisition.gov/dfars/252.225-7052-restriction-acquisition-certain-magnets-tantalum-and-tungsten.">DFARS 252.225-7052</a>. <a href="https://svelte.dev/docs/kit/introduction">SvelteKit</a> on Vercel, <a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase</a> with row-level security, nothing else. Every number below is from the repository as cloned on 2026-12-06 at <code>0a9640c</code>, its decision log, or runs I made the same day.</p>
+
+<h2>The model fills in 14 fields. It sets nothing.</h2>
+
+<p>Reading a document is one of exactly two judgment steps in the system; drafting a supplier request is the other. Everything else is code. A lot's state, compliant, needs evidence or blocked, is written only by the rules engine, never by a model output.</p>
+
+<p>The extractor call is <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs">JSON-schema constrained</a>: kind of document, origin country as ISO-2 or null, the production steps it states, scope, hedge words, signed, dated, a confidence from 0 to 1, and <code>evidence_span</code>, the sentence that justifies the origin. Haiku 5.5 at low effort, the system prompt <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">cached</a>, a 20-second timeout, two retries at 2 and 8 seconds, then the lot pauses and a person can type the reading by hand.</p>
+
+<p>On the 30-document eval it took 1.1 to 3.9 seconds per document and about $0.0004 each, roughly $0.01 for the set. The cost is not the problem. The problem is that a model asked "where was this made?" wants to answer, and a supplier's letterhead is always from somewhere.</p>
+
+<h2>Quote or nothing: five rules the code enforces after the call</h2>
+
+<p>The first rule in the prompt is <strong>quote or nothing</strong>: set an origin only if you can copy the sentence that states it, word for word, into <code>evidence_span</code>. The prompt asks. The code, <code>guardReading()</code>, checks.</p>
+
+<p>Five things happen to every reading before it is stored, all in code, all at zero model cost. A non-null origin with no quote, or a quote not found word for word in the document text, loses its origin. A document classified as an invoice or packing list has its origin forced to null with the reason "not origin proof". A hedge word in the statement, "mainly", "to the best of our knowledge", 11 in the list, caps confidence at 0.75.</p>
+
+<p>A second country in the quote's paragraph that the stated steps do not account for also caps confidence at 0.75. "Machined in Mexico from billet melted in the USA" is one origin with an earlier step; "Assembled in Mexico. Housing sourced from Taiwan" is a conflict. And any place name a step claims that is not in the document text is dropped.</p>
+
+<p>Confidence under 0.80 routes the reading to a person. A scanned page with no text layer skips the verbatim check, because there is no text to check against, and always goes to a person. Six unit tests cover these rules; the file they live in ran 24 tests in 968 ms on 2026-12-06.</p>
+
+<p>I fed the guard six hand-built readings against the eval's own documents the same day, no model involved:</p>
+
+<div class="tbl"><table>
+<thead><tr><th>Reading handed to the guard</th><th>Result</th><th>Note the guard wrote</th></tr></thead>
+<tbody>
+<tr><td>Germany, with a quote the document does not contain</td><td>origin null, rejected</td><td>quote not found word for word in the document; origin rejected</td></tr>
+<tr><td>Germany, from an invoice's real "Country of origin: Germany" line</td><td>origin null</td><td>origin on an invoice or packing list ignored</td></tr>
+<tr><td>Thailand, confidence 0.95, "to the best of our knowledge" in the sentence</td><td>confidence 0.75, review</td><td>hedge words cap confidence at 0.75</td></tr>
+<tr><td>Mexico, confidence 0.95, "Housing sourced from Taiwan" beside it</td><td>confidence 0.75, review</td><td>a second country (TW) in the same passage caps confidence at 0.75</td></tr>
+<tr><td>Germany, quoting the supplier's real street address line</td><td><strong>Germany, confirmed at 0.95</strong></td><td>none</td></tr>
+<tr><td>Germany, the same invoice line, but the model called the document a certificate</td><td><strong>Germany, confirmed at 0.95</strong></td><td>none</td></tr>
+</tbody>
+</table></div>
+
+<p>Each probe ran in under 3 ms. The first four are the guard doing its job. The last two are the point of this essay.</p>
+
+<h2>The guard cannot read. That is why the eval set is one-third null.</h2>
+
+<p>A verbatim check answers one question: does this sentence exist in the document? It cannot answer whether the sentence means what the model says it means.</p>
+
+<p>A street address in Schweinfurt is word for word in the document. It is not an origin statement. An invoice's customs line is word for word in the document, and if the model mislabels the invoice as a certificate, the forced-null rule never fires.</p>
+
+<p>So the eval has to carry the half the code cannot. The set is 30 documents: 9 sample PDFs on invented letterhead plus 21 written variants in the same three kinds, certificates, letters, shipping paperwork.</p>
+
+<p>11 state an origin cleanly. 8 state one with a hedge or a second country and must land in review. 11 have no origin statement at all, and the right answer is null.</p>
+
+<figure>
+<img src="/images/essays/lottrace-fig2-eval-set.svg" alt="One bar split into three parts. 11 documents state an origin cleanly and are confirmed. 8 state an origin with a hedge word or a second country in the same passage, are capped at 0.75 confidence and go to a person. 11 have no origin statement at all, so the right answer is null: 8 invoices and shipping papers, 2 letterhead traps and 1 letter that only says we comply." loading="lazy" decoding="async" />
+<figcaption>The 30-case extractor eval. The red third exists to measure the thing the verbatim check cannot see: a real sentence quoted for the wrong reason.</figcaption>
+</figure>
+
+<p>The 11 null cases are the traps. Two are a certificate and a quality letter on German and Italian letterhead that certify inspection and say nothing about where the part was made. One is a letter that says only "our products comply with all applicable regulations." Eight are invoices, packing lists, a bill of lading and a delivery note, most of them carrying a customs country-of-origin line that is true and still does not count.</p>
+
+<p>The pass bar is two conditions, both required: origin match at or above 95%, and invented origins, a non-null origin that is not the key's, equal to zero. The runner also reports whether each reading routed to review when the key said it should.</p>
+
+<h2>29 of 30 was a fail</h2>
+
+<p>Prompt v2 scored 8 of 9 on the sample PDFs, 88.9%. v3 scored 9 of 9. That is the moment most projects ship.</p>
+
+<p>Then v3 ran against all 30 and scored 29, 96.7%, over the line, with 1 invented origin. Fail.</p>
+
+<figure>
+<img src="/images/essays/lottrace-fig1-prompt-versions.svg" alt="Horizontal bars of origin-country match rate for four eval runs. Prompt v2 on the 9 sample PDFs scored 88.9%, a fail. Prompt v3 on the same 9 scored 100%. Prompt v3 on all 30 documents scored 96.7%, above the 95% line, but with 1 invented origin, so it failed. Prompt v4 on all 30 scored 100% with 0 invented origins and passed." loading="lazy" decoding="async" />
+<figcaption>Four eval runs, from the decision log. The third bar clears the 95% line and fails anyway; the second condition in the pass bar is the one that moved.</figcaption>
+</figure>
+
+<p>The decision log records the fix, not the failing document: v4 "defines what counts as an origin sentence, keeps hedged statements quoted, folds all shipping paperwork into packing_list." Bills of lading, delivery notes and customs declarations now all count as packing lists, so the forced-null rule fires on them whatever country they name. v4 scored 30 of 30, 0 invented, review routing 30 of 30.</p>
+
+<p>Had the bar been the single number, v3 would have shipped at 96.7% with a known failure mode: a real customs line on a shipping document, quoted correctly, stored as proof of where metal was melted. On a defense order that is the one error that matters. The 95% was never the test. The zero was.</p>
+
+<h2>What is still wrong</h2>
+
+<p>The eval set is small and it is self-authored. 21 of the 30 cases were written by the same build session that wrote the prompt, so the traps are the traps that session could imagine. There are 2 letterhead traps and 1 "we comply" letter. A real supplier will send something stranger.</p>
+
+<p>Every document is fictional, on invented letterhead. No production document has gone through the extractor, and the first one that does will be the real eval.</p>
+
+<p>8 of 30 readings, 27%, stop for a person, by design: every hedge, every second country, every scan. That is the right default for a lot that can be blocked under a federal clause. It is also a labor cost the $0.0004 per document does not show.</p>
+
+<p>The eval numbers above are from runs on 2026-12-02 and 2026-12-03, recorded in the decision log. I did not rerun the model half on 2026-12-06; the guard probes and the unit tests are the only measurements from this run. And the rules carry the caveat the app states: R1 and R3 follow the clause and have not yet been reviewed by counsel.</p>
+
+<h2>The rule I would carry to the next one</h2>
+
+<p>Report an extractor as two numbers, and let the second one fail the run on its own. Build the eval set with a third of the cases where the correct answer is nothing, because that is the case the model least wants to give. Put the check you can write in code, where it costs 3 ms and nothing per call. Then write the eval for exactly the thing that check cannot see.</p>
+
+<p>If you run an extractor with one accuracy number on the dashboard, I would like to know what its invented count was the last time anyone looked. Mine was 1 of 30 at 96.7%.</p>
+`,
+  },
+  {
     slug: 'hosting-42-sites-on-one-vercel-bill',
     title: '42 sites, one $20 bill',
     description:
