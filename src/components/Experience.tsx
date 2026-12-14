@@ -143,6 +143,13 @@ const Experience: React.FC = () => {
                       <EmployerMark job={job} />
                     </div>
                     <p className="mt-1 text-sm text-white/60">{job.description}</p>
+                    {job.highlights && job.highlights.length > 0 && (
+                      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-white/60">
+                        {job.highlights.map((h) => (
+                          <li key={h}>{h}</li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </li>
               ))}

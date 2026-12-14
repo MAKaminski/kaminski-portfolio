@@ -22,6 +22,8 @@ export type Job = {
    * to a shared 28px-tall, 120px-wide box. Roles without one show initials.
    */
   logo?: { src: string; width: number; height: number };
+  /** Optional outcome bullets under the description. Anonymized, no non-public figures. */
+  highlights?: string[];
 };
 
 export const jobTimeline: Job[] = [
@@ -32,7 +34,10 @@ export const jobTimeline: Job[] = [
     description: "Product ownership for consumer auto-finance platforms — servicing, payments, and lending systems. The AI agent work sits inside this role: agentic workflow design, custom MCP servers, eval harnesses, and human approval gates on irreversible actions, taken from prototype through security, legal, and compliance review into production.",
     link: "https://www.stellantis-fs.com/",
     exit: "Current role",
-    logo: { src: "/images/logos/stellantis-fs.webp", width: 89, height: 28 }
+    logo: { src: "/images/logos/stellantis-fs.webp", width: 89, height: 28 },
+    highlights: [
+      "Designed and launched the first SMS outreach campaign for a consumer lending portfolio that previously could not text its customers, and measured it against the pre-launch baseline: more payments per eligible account and more dollars collected, from fewer eligible accounts."
+    ]
   },
   {
     company: "Fyxed",
