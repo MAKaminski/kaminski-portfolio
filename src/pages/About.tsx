@@ -78,8 +78,8 @@ const About: React.FC = () => {
             {totals.count} named transactions totalling ${totals.totalM.toLocaleString()}M —{' '}
             {totals.headline} — across equity, debt, an IPO and a $4,000M share repurchase. Every
             one is listed with its date, counterparty and instrument on the{' '}
-            <Link to="/" className="font-semibold text-accent hover:underline">
-              home page
+            <Link to="/track-record" className="font-semibold text-accent hover:underline">
+              track record page
             </Link>
             .
           </p>

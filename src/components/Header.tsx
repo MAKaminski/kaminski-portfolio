@@ -6,22 +6,27 @@ import { track } from '../utils/track';
 
 const CALENDLY_URL = 'https://calendly.com/kaminski1337/15min';
 
-// Four destinations, one per visitor path plus contact. Everything else lives
-// in the footer and the mobile menu: the old bar had thirteen links, which ran
-// off the right edge at 1440px and took the Book a Call button with it.
+// One tab per body of work. The home page used to carry all of it in one
+// scroll; these are the same sections at their own URLs. Contact left the bar
+// because Book a call sits beside it; Products joined it as the most-clicked
+// footer link. Seven short labels fit at 1280px; the old
+// thirteen ran off the right edge at 1440px.
 const PRIMARY = [
+  { name: 'Open source', href: '/open-source' },
   { name: 'Projects', href: '/projects' },
+  { name: 'Products', href: '/products' },
+  { name: 'Experience', href: '/experience' },
+  { name: 'Track record', href: '/track-record' },
   { name: 'Writing', href: '/writing' },
   { name: 'About', href: '/about' },
-  { name: 'Contact', href: '/#contact' },
 ];
 
 const SECONDARY = [
   { name: 'Websites', href: '/websites' },
-  { name: 'Products', href: '/products' },
   { name: 'Papers', href: '/papers' },
   { name: 'Clips', href: '/clips' },
   { name: 'Changelog', href: '/changelog' },
+  { name: 'Contact', href: '/#contact' },
 ];
 
 const navClick = (item: string, location: string) => track('Nav Clicked', { item, location });
@@ -62,13 +67,13 @@ const Header: React.FC = () => {
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-7">
+          <nav className="hidden lg:flex items-center gap-6">
             {PRIMARY.map((item) => (
               <NavLink
                 key={item.name}
                 href={item.href}
                 onClick={() => navClick(item.name, 'header')}
-                className="text-sm font-medium text-white/70 hover:text-white transition-colors"
+                className="whitespace-nowrap text-sm font-medium text-white/70 hover:text-white transition-colors"
               >
                 {item.name}
               </NavLink>
@@ -78,7 +83,7 @@ const Header: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => track('Calendar Link Clicked', { source: 'Header' })}
-              className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-bold text-ink-900 hover:brightness-90 transition"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-accent px-4 py-2 text-sm font-bold text-ink-900 hover:brightness-90 transition"
             >
               <Calendar size={15} />
               Book a call
@@ -87,7 +92,7 @@ const Header: React.FC = () => {
 
           <button
             onClick={() => setIsMenuOpen((o) => !o)}
-            className="md:hidden p-2 text-white hover:text-accent rounded-lg"
+            className="lg:hidden p-2 text-white hover:text-accent rounded-lg"
             aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={isMenuOpen}
           >
@@ -99,7 +104,7 @@ const Header: React.FC = () => {
           initial={false}
           animate={{ height: isMenuOpen ? 'auto' : 0, opacity: isMenuOpen ? 1 : 0 }}
           transition={{ duration: 0.2 }}
-          className="md:hidden overflow-hidden"
+          className="lg:hidden overflow-hidden"
         >
           <div className="pb-4 pt-1 space-y-1 border-t border-white/10">
             {[...PRIMARY, ...SECONDARY].map((item, i) => (

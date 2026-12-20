@@ -6,7 +6,7 @@ import type { ContactIntent } from './contactExperiments';
  * eventual contact intent share one key and can be compared directly.
  *
  * Expected path, per visitor type:
- *   recruiter  → Start here → #experience → Resume Downloaded → Contact (recruiter)
+ *   recruiter  → Start here → /experience → Resume Downloaded → Contact (recruiter)
  *   fractional → Start here → /projects (case study)          → Contact (fractional) / Calendar
  *   reader     → Start here → /writing (article)              → Newsletter Subscribed / Contact (reader)
  *
@@ -28,7 +28,7 @@ export const VISITOR_PATHS: VisitorPath[] = [
     label: "I'm hiring full-time",
     blurb: 'Twenty years of roles, the deals, and the resume.',
     cta: 'See experience',
-    href: '/#experience',
+    href: '/experience',
   },
   {
     key: 'fractional',

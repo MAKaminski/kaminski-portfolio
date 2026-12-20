@@ -7,7 +7,10 @@ import { track } from '../utils/track';
 
 // Everything the header no longer carries lives here, on every page.
 const EXPLORE = [
+  { name: 'Open source', href: '/open-source' },
   { name: 'Projects', href: '/projects' },
+  { name: 'Experience', href: '/experience' },
+  { name: 'Track record', href: '/track-record' },
   { name: 'Writing', href: '/writing' },
   { name: 'About', href: '/about' },
   { name: 'Websites', href: '/websites' },

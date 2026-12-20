@@ -31,7 +31,10 @@
 const indexedRoutes = [
   { path: '/', changefreq: 'weekly', priority: '1.0' },
   { path: '/about', changefreq: 'monthly', priority: '0.9' },
+  { path: '/open-source', changefreq: 'weekly', priority: '0.9' },
   { path: '/projects', changefreq: 'weekly', priority: '0.9' },
+  { path: '/experience', changefreq: 'monthly', priority: '0.8' },
+  { path: '/track-record', changefreq: 'monthly', priority: '0.8' },
   { path: '/websites', changefreq: 'monthly', priority: '0.8' },
   { path: '/products', changefreq: 'monthly', priority: '0.8' },
   { path: '/writing', changefreq: 'weekly', priority: '0.8' },
