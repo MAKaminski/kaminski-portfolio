@@ -51,7 +51,7 @@ Kubernetes clusters.
 ## Transactions (publicly sourced)
 
 Eleven named transactions totalling $10,922M ($10.9B+) are listed at
-https://www.michael-kaminski.io/#transactions, in two tracks. Seven were publicly announced and
+https://www.michael-kaminski.io/track-record, in two tracks. Seven were publicly announced and
 link to the filing or release that documents the figure; the other four ($5,747M) are first-hand
 work that was never announced at the deal level.
 

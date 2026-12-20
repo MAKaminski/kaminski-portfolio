@@ -7,7 +7,7 @@ import { track } from '../utils/track';
 import { setVisitorProperties } from '../utils/posthog';
 import { VISITOR_PATHS, VisitorPath } from '../data/visitorPaths';
 import { useSectionView } from '../hooks/useSectionView';
-import { latestNews, formatNewsDate } from '../data/news';
+import { ossOrgs, ossPulls, ossTotals, orgFor } from '../data/openSource';
 import Marquee from './Marquee';
 import { PROFILES } from '../data/profiles';
 import CountUp from './CountUp';
@@ -37,6 +37,11 @@ const Hero: React.FC = () => {
   const yMap = useTransform(scrollY, [0, 700], [0, 46]);
   const [twinOpen, setTwinOpen] = useState(false);
   const totals = transactionTotals();
+  const oss = ossTotals();
+  // Owners with a merged PR, organizations only, in snapshot order.
+  const mergedAt = ossOrgs
+    .filter((o) => o.kind === 'org' && ossPulls.some((p) => p.status === 'merged' && orgFor(p.repo).login === o.login))
+    .map((o) => o.name);
 
   const stats = [
     { to: 20, suffix: '+', label: 'Years across finance & engineering' },
@@ -111,11 +116,12 @@ const Hero: React.FC = () => {
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           {/* Left — the statement */}
           <div className="lg:col-span-7">
-            {/* What's new: the first thing above the name, linking to the story
-                section directly under the hero (NewsStory.tsx). */}
+            {/* What's new: the first thing above the name, linking to the
+                open-source section directly under the hero. Derived from
+                data/openSource.ts, so it cannot drift from the section. */}
             <motion.a
-              href={`#${latestNews.id}`}
-              onClick={() => track('News Banner Clicked', { item: latestNews.id })}
+              href="#open-source"
+              onClick={() => track('News Banner Clicked', { item: 'open-source' })}
               className="group mb-6 inline-flex max-w-full items-center gap-3 rounded-full border border-accent/40 bg-accent/[0.08] py-1.5 pl-1.5 pr-4 text-sm text-white/85 transition hover:border-accent hover:bg-accent/[0.14] hover:text-white"
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
@@ -126,11 +132,11 @@ const Hero: React.FC = () => {
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ink-900/60" />
                   <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-ink-900" />
                 </span>
-                {latestNews.tag}
+                Open source
               </span>
               <span className="min-w-0 lg:whitespace-nowrap">
-                {latestNews.banner}
-                <span className="ml-2 whitespace-nowrap text-white/50">{formatNewsDate(latestNews.date)}</span>
+                {oss.merged} PRs merged to main upstream
+                <span className="ml-2 text-white/50">{mergedAt.join(', ')}</span>
               </span>
               <ArrowUpRight className="w-4 h-4 shrink-0 text-accent transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </motion.a>

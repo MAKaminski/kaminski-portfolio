@@ -9,11 +9,7 @@ import SmoothScroll from './components/SmoothScroll';
 import Cursor from './components/Cursor';
 import Header from './components/Header';
 import Hero from './components/Hero';
-import Experience from './components/Experience';
-import Skills from './components/Skills';
-import Transactions from './components/Transactions';
-import Partners from './components/Partners';
-import NewsStory from './components/NewsStory';
+import OpenSource from './components/OpenSource';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import ReferralCarousel from './components/ReferralCarousel';
@@ -35,7 +31,12 @@ const Changelog = lazy(() => import('./pages/Changelog'));
 const Projects = lazy(() => import('./pages/Projects'));
 const CaseStudy = lazy(() => import('./pages/CaseStudy'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+// Below the fold, and it imports articles.ts and projects.ts for its counts.
+const HomeTabs = lazy(() => import('./components/HomeTabs'));
 const About = lazy(() => import('./pages/About'));
+const ExperiencePage = lazy(() => import('./pages/ExperiencePage'));
+const TrackRecord = lazy(() => import('./pages/TrackRecord'));
+const OpenSourcePage = lazy(() => import('./pages/OpenSourcePage'));
 // Floating chat widget: present on every route but not part of first paint.
 const AIChatbot = lazy(() => import('./components/AIChatbot'));
 
@@ -137,15 +138,14 @@ function App() {
                     <Seo title={HOME_TITLE} description={HOME_DESCRIPTION} canonicalPath="/" />
                     <Header />
                     <main>
-                      {/* Hero forks into three paths (data/visitorPaths.ts); every
-                          section below reports Home Section Viewed, so the
-                          scroll-depth funnel reads top to bottom in this order. */}
+                      {/* Four sections. Work history, skills, deals and sponsors
+                          each have their own tab now (/experience, /track-record),
+                          because most sessions never scrolled past the hero. */}
                       <Hero />
-                      <NewsStory />
-                      <Transactions />
-                      <Partners />
-                      <Experience />
-                      <Skills />
+                      <OpenSource placement="home" />
+                      <Suspense fallback={<div className="h-64" />}>
+                        <HomeTabs />
+                      </Suspense>
                       <ReferralCarousel />
                       <Contact />
                     </main>
@@ -166,6 +166,9 @@ function App() {
                 <Route path="/products" element={<Products />} />
                 <Route path="/changelog" element={<Changelog />} />
                 <Route path="/about" element={<About />} />
+                <Route path="/experience" element={<ExperiencePage />} />
+                <Route path="/track-record" element={<TrackRecord />} />
+                <Route path="/open-source" element={<OpenSourcePage />} />
                 <Route path="/projects" element={<Projects />} />
                 <Route path="/projects/:slug" element={<CaseStudy />} />
                 {/* Catch-all. Without it a typo'd URL returned 200 with the

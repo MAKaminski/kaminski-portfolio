@@ -244,7 +244,10 @@ const PAGE_STYLE =
 
 const NAV = [
   { href: '/', label: 'Home' },
+  { href: '/open-source', label: 'Open source' },
   { href: '/projects', label: 'Projects' },
+  { href: '/experience', label: 'Experience' },
+  { href: '/track-record', label: 'Track record' },
   { href: '/websites', label: 'Websites' },
   { href: '/products', label: 'Products' },
   { href: '/writing', label: 'Writing' },
@@ -316,23 +319,34 @@ ${ctaBlock()}
 // Deal tracks; keys and labels mirror TRACKS in src/data/transactions.ts.
 const TRACK_LABELS = { corporate: 'Corporate & private equity', venture: 'Venture-backed fintech' };
 
-function homeMarkup({ articles, referrals, transactions, jobs, projects, totals, about, skills, areas, partners, news, ventureBackers }) {
-  // Mirrors Hero.tsx's banner and NewsStory.tsx: the newest item only.
-  const lead = news[0];
-  const newsBlock = lead
-    ? `
-<p><a href="#${esc(lead.id)}"><strong>${esc(lead.tag)}:</strong> ${esc(lead.banner)} (${esc(lead.date)})</a></p>`
-    : '';
-  const newsSection = lead
-    ? `
-<section id="${esc(lead.id)}">
-<h2>${esc(lead.headline)}</h2>
-<p><time datetime="${esc(lead.date)}">${esc(lead.date)}</time> — ${esc(lead.dek)}</p>
-${lead.image ? img(lead.image.src, lead.image.alt, lead.image.width, lead.image.height) : ''}
-<ul>${lead.points.map((p) => `<li><strong>${esc(p.title)}.</strong> ${esc(p.body)}</li>`).join('')}</ul>
-${lead.links && lead.links.length ? `<p>${lead.links.map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join(' · ')}</p>` : ''}
-</section>`
-    : '';
+// Section builders shared by the pages that used to be home-page sections.
+function experienceBlocks({ jobs, skills, areas }) {
+  // Both tiers are emitted: the collapsed `more` tail is still on the page for a crawler.
+  const skillRows = skills
+    .map(
+      (c) => `<div><dt>${esc(c.title)}</dt><dd>${esc(c.core.join(', '))}${
+        c.more.length ? `<span class="more">, ${esc(c.more.join(', '))}</span>` : ''
+      }</dd></div>`
+    )
+    .join('');
+  const areaBlocks = areas
+    .map((a) => `<h3>${esc(a.title)}</h3><ul>${a.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`)
+    .join('');
+
+  const jobRows = jobs
+    .map(
+      (j) => `<li>
+<strong>${j.link ? `<a href="${esc(j.link)}">${esc(j.company)}</a>` : esc(j.company)}</strong> —
+${esc(j.title)} · <time>${esc(j.period)}</time><br>
+${esc(j.description)}${j.exit ? `<br><em>${esc(j.exit)}</em>` : ''}
+</li>`
+    )
+    .join('');
+
+  return { skillRows, areaBlocks, jobRows };
+}
+
+function trackRecordBlocks({ transactions, partners, ventureBackers }) {
   const partnerRows = partners
     .map((p) => `<li><a href="${esc(p.href)}" rel="noopener">${esc(p.name)}</a> — ${esc(p.context)}</li>`)
     .join('');
@@ -346,42 +360,6 @@ ${lead.links && lead.links.length ? `<p>${lead.links.map((l) => `<a href="${esc(
       return rows ? `<h3>${esc(company)}</h3><ul>${rows}</ul>` : '';
     })
     .join('');
-  // Both tiers are emitted: the collapsed `more` tail is still on the page for a crawler.
-  const skillRows = skills
-    .map(
-      (c) => `<div><dt>${esc(c.title)}</dt><dd>${esc(c.core.join(', '))}${
-        c.more.length ? `<span class="more">, ${esc(c.more.join(', '))}</span>` : ''
-      }</dd></div>`
-    )
-    .join('');
-  const areaBlocks = areas
-    .map((a) => `<h3>${esc(a.title)}</h3><ul>${a.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`)
-    .join('');
-
-  const articleLinks = articles
-    .map((a) => `<li><a href="/writing/${esc(a.slug)}">${esc(a.title)}</a> — ${esc(a.description)}</li>`)
-    .join('');
-
-  const projectCards = projects
-    .map(
-      (p) => `<article>
-<h3><a href="/projects/${esc(p.slug)}">${esc(p.title)}</a></h3>
-<p>${esc(p.summary)}</p>
-<p><strong>My role:</strong> ${esc(p.role)}</p>
-</article>`
-    )
-    .join('');
-
-  const jobRows = jobs
-    .map(
-      (j) => `<li>
-<strong>${j.link ? `<a href="${esc(j.link)}">${esc(j.company)}</a>` : esc(j.company)}</strong> —
-${esc(j.title)} · <time>${esc(j.period)}</time><br>
-${esc(j.description)}${j.exit ? `<br><em>${esc(j.exit)}</em>` : ''}
-</li>`
-    )
-    .join('');
-
   // Grouped by track, matching the private-equity / venture-capital split above.
   const dealRow = (t) =>
         `<tr><td>${esc(t.date)}</td><td>${esc(t.company)}</td><td>${esc(t.type)}</td><td>${esc(
@@ -402,15 +380,78 @@ ${esc(j.description)}${j.exit ? `<br><em>${esc(j.exit)}</em>` : ''}
     })
     .join('');
 
+  return { partnerRows, ventureBlocks, dealGroups };
+}
+
+// Mirrors ossTotals() and sortPulls() in src/data/openSource.ts.
+const OSS_MERGED_HEADLINE_MIN = 10;
+function ossSummary(ossPulls) {
+  const merged = ossPulls.filter((p) => p.status === 'merged').length;
+  const lead = merged >= OSS_MERGED_HEADLINE_MIN;
+  return {
+    merged,
+    open: ossPulls.length - merged,
+    total: ossPulls.length,
+    repos: new Set(ossPulls.map((p) => p.repo)).size,
+    headline: lead ? `${merged} pull requests merged to main upstream` : `${ossPulls.length} upstream pull requests`,
+  };
+}
+
+function ossBlock(ossOrgs, ossPulls, { limit } = {}) {
+  const t = ossSummary(ossPulls);
+  const sorted = [...ossPulls].sort(
+    (a, b) =>
+      Number(b.status === 'merged') - Number(a.status === 'merged') ||
+      b.mergedAt.localeCompare(a.mergedAt) ||
+      b.number - a.number
+  );
+  const nameOf = (repo) => {
+    const o = ossOrgs.find((x) => x.login.toLowerCase() === repo.split('/')[0].toLowerCase());
+    return o ? o.name : repo.split('/')[0];
+  };
+  const rows = (limit ? sorted.slice(0, limit) : sorted)
+    .map(
+      (p) =>
+        `<li><a href="${esc(p.url)}" rel="noopener">${esc(p.repo)}#${p.number}</a> (${esc(nameOf(p.repo))}) — ${esc(p.title)} · ${
+          p.status === 'merged' ? `merged to main <time datetime="${esc(p.mergedAt)}">${esc(p.mergedAt)}</time>` : 'open, in review'
+        }</li>`
+    )
+    .join('');
+  return `<p><strong>${esc(t.headline)}</strong>: ${t.merged} merged to main, ${t.open} in review, across ${t.repos} repositories.
+Independent contributions to public repositories; no affiliation or endorsement is implied.</p>
+<ol>${rows}</ol>`;
+}
+
+function homeMarkup({ articles, referrals, projects, totals, about, jobs, ossOrgs, ossPulls }) {
+  const oss = ossSummary(ossPulls);
+  const articleLinks = articles
+    .map((a) => `<li><a href="/writing/${esc(a.slug)}">${esc(a.title)}</a> — ${esc(a.description)}</li>`)
+    .join('');
+
+  const projectCards = projects
+    .map(
+      (p) => `<article>
+<h3><a href="/projects/${esc(p.slug)}">${esc(p.title)}</a></h3>
+<p>${esc(p.summary)}</p>
+<p><strong>My role:</strong> ${esc(p.role)}</p>
+</article>`
+    )
+    .join('');
+
   return page(
     '/',
     `
-${newsBlock}
+<p><a href="#open-source"><strong>Open source:</strong> ${oss.merged} PRs merged to main upstream</a></p>
 <h1>Michael Kaminski — I build AI agents that run in production</h1>
 ${img(HERO_PORTRAIT, 'Michael Kaminski', 440, 520, true)}
 <p>Agent infrastructure, MCP servers, and eval harnesses inside a regulated lender.
 Python and TypeScript. Atlanta.</p>
-${newsSection}
+
+<section id="open-source">
+<h2>Open source — merged to main, upstream</h2>
+${ossBlock(ossOrgs, ossPulls, { limit: 6 })}
+<p><a href="/open-source">All ${oss.total} pull requests</a></p>
+</section>
 
 <p><strong>What I'm looking for:</strong> senior product roles at the agent layer —
 Technical Product Manager, Senior Product Owner, or PM for an agent platform — at teams
@@ -439,43 +480,18 @@ ${about.map((para) => `<p>${esc(para)}</p>`).join('')}
 <li>Terraform, Kubernetes, PostgreSQL, and the infrastructure agents run on</li>
 </ul>
 
-<h2>Skills &amp; expertise</h2>
-<p>The stack I ship with, and the finance and compliance depth behind it.</p>
-<dl>${skillRows}</dl>
-${areaBlocks}
-
 <h2>Selected projects</h2>
 ${projectCards}
 <p><a href="/projects">All projects and case studies</a> ·
 <a href="/websites">Live production sites</a> ·
 <a href="/products">Open-source tools</a></p>
 
-<h2>Private equity partner experience</h2>
-<p>Operated inside sponsor-backed companies: board packs, covenant math, divestiture programs, and
-value-creation plans built for the sponsors below.</p>
-<ul>${partnerRows}</ul>
-
-<h2 id="venture-capital">Venture capital</h2>
-<p>Investors on the cap table during Michael's tenure at the two venture-backed fintechs: GreenSky
-(2016-2018, through its IPO) and Momnt (2023-2025, Series A through securitization).</p>
-${ventureBlocks}
-
-<h2>Experience</h2>
-<ul>${jobRows}</ul>
+<h2>Experience and track record</h2>
+<ul>
+<li><a href="/experience">Experience</a> — ${jobs.length} roles with dates, and the stack behind them</li>
+<li><a href="/track-record">Track record</a> — ${totals.count} named transactions totalling $${totals.totalM.toLocaleString()}M, with the sponsors and investors behind them</li>
+</ul>
 <p><a href="${esc(RESUME)}" download>Download the full resume (PDF)</a></p>
-
-<h2>Transactions — ${totals.count} deals, ${esc(totals.headline)}</h2>
-<p>Capital markets and corporate development work from the finance half of the career, in two
-tracks: corporate and private-equity finance at The Home Depot and HD Supply, and venture-backed
-fintech at GreenSky and Momnt. Every figure below is a single named transaction; the total is
-their sum, not an estimate.
-Where a deal was publicly announced, the Source column links the filing or press release;
-"First-hand" rows were never announced at the deal level.</p>
-<table>
-<thead><tr><th>Date</th><th>Company</th><th>Type</th><th>Class</th><th>Value</th><th>Counterparty</th><th>Source</th></tr></thead>
-${dealGroups}
-<tfoot><tr><td colspan="4"><strong>Total</strong></td><td><strong>$${totals.totalM.toLocaleString()}M</strong></td><td colspan="2"></td></tr></tfoot>
-</table>
 
 <h2>Writing</h2>
 <ul>${articleLinks}</ul>
@@ -491,6 +507,72 @@ The fastest path is the calendar link; email works just as well.</p>
 <label for="message">Message</label> <textarea id="message" name="message"></textarea>
 <button type="submit">Send</button>
 </form>`
+  );
+}
+
+
+function openSourceMarkup(ossOrgs, ossPulls) {
+  const orgRows = ossOrgs
+    .map((o) => `<li><a href="https://github.com/${esc(o.login)}" rel="noopener">${esc(o.name)}</a> — ${esc(o.note)}</li>`)
+    .join('');
+  return page(
+    '/open-source',
+    `
+<h1>Open source — merged to main, upstream</h1>
+<p>Pull requests opened as <a href="${GITHUB}">github.com/MAKaminski</a> on repositories owned by
+other teams. Every row links to the pull request.</p>
+${ossBlock(ossOrgs, ossPulls)}
+<h2>Maintainers</h2>
+<ul>${orgRows}</ul>`
+  );
+}
+
+function experienceMarkup({ jobs, skills, areas }) {
+  const { skillRows, areaBlocks, jobRows } = experienceBlocks({ jobs, skills, areas });
+  return page(
+    '/experience',
+    `
+<h1>Work history — Michael Kaminski</h1>
+<p>Every role with its dates, then the stack and the finance depth behind it.</p>
+<h2>Experience</h2>
+<ul>${jobRows}</ul>
+<p><a href="${esc(RESUME)}" download>Download the full resume (PDF)</a></p>
+
+<h2>Skills &amp; expertise</h2>
+<p>The stack I ship with, and the finance and compliance depth behind it.</p>
+<dl>${skillRows}</dl>
+${areaBlocks}`
+  );
+}
+
+function trackRecordMarkup({ transactions, partners, ventureBackers, totals }) {
+  const { partnerRows, ventureBlocks, dealGroups } = trackRecordBlocks({ transactions, partners, ventureBackers });
+  return page(
+    '/track-record',
+    `
+<h1>Track record — ${totals.count} deals, ${esc(totals.headline)}</h1>
+<h2 id="transactions">Transactions</h2>
+<p>Capital markets and corporate development work from the finance half of the career, in two
+tracks: corporate and private-equity finance at The Home Depot and HD Supply, and venture-backed
+fintech at GreenSky and Momnt. Every figure below is a single named transaction; the total is
+their sum, not an estimate.
+Where a deal was publicly announced, the Source column links the filing or press release;
+"First-hand" rows were never announced at the deal level.</p>
+<table>
+<thead><tr><th>Date</th><th>Company</th><th>Type</th><th>Class</th><th>Value</th><th>Counterparty</th><th>Source</th></tr></thead>
+${dealGroups}
+<tfoot><tr><td colspan="4"><strong>Total</strong></td><td><strong>$${totals.totalM.toLocaleString()}M</strong></td><td colspan="2"></td></tr></tfoot>
+</table>
+
+<h2>Private equity partner experience</h2>
+<p>Operated inside sponsor-backed companies: board packs, covenant math, divestiture programs, and
+value-creation plans built for the sponsors below.</p>
+<ul>${partnerRows}</ul>
+
+<h2 id="venture-capital">Venture capital</h2>
+<p>Investors on the cap table during Michael's tenure at the two venture-backed fintechs: GreenSky
+(2016-2018, through its IPO) and Momnt (2023-2025, Series A through securitization).</p>
+${ventureBlocks}`
   );
 }
 
@@ -706,7 +788,8 @@ function main() {
   const areas = loadData('skills.ts', 'export const specializedAreas', 'export const skillCount', { required: true });
   const partners = loadData('partners.ts', 'export const partners', 'export const partnerCount', { required: true });
   const ventureBackers = loadData('ventureInvestors.ts', 'export const ventureBackers', 'export const ventureBackerCount', { required: true });
-  const news = loadData('news.ts', 'export const news', 'export const latestNews', { required: true });
+  const ossOrgs = loadData('openSource.ts', 'export const ossOrgs', 'export const ossPulls', { required: true });
+  const ossPulls = loadData('openSource.ts', 'export const ossPulls', 'export const ossSnapshotDate', { required: true });
   const projects = loadData('projects.ts', 'export const projects', 'export const getProject').sort(
     (a, b) =>
       Number(b.tier === 'flagship') - Number(a.tier === 'flagship') || b.date.localeCompare(a.date)
@@ -768,9 +851,9 @@ function main() {
   const dealLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    '@id': `${ORIGIN}/#transactions`,
+    '@id': `${ORIGIN}/track-record#transactions`,
     name: 'Transactions Michael Kaminski worked on (publicly sourced)',
-    url: `${ORIGIN}/#transactions`,
+    url: `${ORIGIN}/track-record`,
     about: { '@id': `${ORIGIN}/#person` },
     itemListElement: transactions
       .filter((t) => t.source)
@@ -803,9 +886,9 @@ function main() {
           'Michael Kaminski builds AI agents that run in production. Took one from prototype through security, legal, and compliance review at a regulated lender.',
         type: 'profile',
         crumbs: [{ name: 'Home', path: '/' }],
-        jsonLd: [...reviewLd, dealLd],
+        jsonLd: reviewLd,
       },
-      homeMarkup({ articles, referrals, transactions, jobs, projects, totals, about, skills, areas, partners, news, ventureBackers })
+      homeMarkup({ articles, referrals, projects, totals, about, jobs, ossOrgs, ossPulls })
     )
   );
 
@@ -850,10 +933,57 @@ ${about.map((para) => `<p>${esc(para)}</p>`).join('')}
 <p>${totals.count} named transactions totalling $${totals.totalM.toLocaleString()}M — ${esc(
           totals.headline
         )} — across equity, debt, an IPO and a $4,000M share repurchase. Every one is listed
-with its date, counterparty and instrument on the <a href="/">home page</a>.</p>
+with its date, counterparty and instrument on the <a href="/track-record">track record page</a>.</p>
 
 <p><a href="/projects">Case studies</a> · <a href="/writing">Writing</a></p>`
       )
+    )
+  );
+
+  // ── /open-source, /experience, /track-record: the former home-page sections ──
+  safely('/open-source', () => {
+    const t = ossSummary(ossPulls);
+    write(
+      '/open-source',
+      {
+        title: 'Open Source Contributions | Michael Kaminski',
+        description: `${t.total} upstream pull requests across ${t.repos} repositories, ${t.merged} merged to main, including Bloomberg, Capital One and Moov. Every one links to the PR.`,
+        crumbs: [
+          { name: 'Home', path: '/' },
+          { name: 'Open source', path: '/open-source' },
+        ],
+      },
+      openSourceMarkup(ossOrgs, ossPulls)
+    );
+  });
+  safely('/experience', () =>
+    write(
+      '/experience',
+      {
+        title: 'Experience & Skills | Michael Kaminski',
+        description:
+          'Role history with dates, from corporate finance at The Home Depot to agent infrastructure at a regulated lender, and the stack behind it.',
+        crumbs: [
+          { name: 'Home', path: '/' },
+          { name: 'Experience', path: '/experience' },
+        ],
+      },
+      experienceMarkup({ jobs, skills, areas })
+    )
+  );
+  safely('/track-record', () =>
+    write(
+      '/track-record',
+      {
+        title: 'Track Record: Transactions & Sponsors | Michael Kaminski',
+        description: `${totals.count} named transactions totalling $${totals.totalM.toLocaleString()}M, with the private equity sponsors and venture investors behind the companies.`,
+        crumbs: [
+          { name: 'Home', path: '/' },
+          { name: 'Track record', path: '/track-record' },
+        ],
+        jsonLd: dealLd,
+      },
+      trackRecordMarkup({ transactions, partners, ventureBackers, totals })
     )
   );
 
