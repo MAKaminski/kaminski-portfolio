@@ -19,7 +19,11 @@ I'm open to fractional and full-time work.
 
 # Career, most recent first
 
-Stellantis Financial Services — Senior Product Owner, 2025 to present.
+Sirius AI — Forward Deployed Engineer, 2026 to present. AI decision systems for
+banks, payments companies and fintechs: transformer foundation models for credit,
+fraud and collections, a next-best-action engine, and SAR investigation agents.
+
+Stellantis Financial Services — Senior Product Owner, 2025 to 2026.
 Product ownership for consumer auto-finance platforms: servicing, payments, and
 lending systems at a captive finance arm.
 
