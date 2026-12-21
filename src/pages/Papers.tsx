@@ -7,6 +7,7 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { papers, type Paper } from '../data/papers';
 import ArticleLogos from '../components/ArticleLogos';
+import PaperGate from '../components/PaperGate';
 
 const SITE_URL = 'https://www.michael-kaminski.io';
 
@@ -28,6 +29,7 @@ const SourceLink: React.FC<{ href: string; label: string }> = ({ href, label }) 
 
 const PaperCard: React.FC<{ paper: Paper; index: number }> = ({ paper, index }) => (
   <motion.article
+    id={paper.slug}
     initial={{ opacity: 0, y: 24 }}
     whileInView={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.5, delay: (index % 2) * 0.08 }}
@@ -81,12 +83,16 @@ const PaperCard: React.FC<{ paper: Paper; index: number }> = ({ paper, index }) 
       </dl>
 
       <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2">
-        <a
-          href={paper.pdf}
-          className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-bold text-ink-900 transition-all hover:brightness-90"
-        >
-          <FileText size={15} /> Read the PDF
-        </a>
+        {paper.gated && paper.gatedFile ? (
+          <PaperGate slug={paper.slug} title={paper.title} file={paper.gatedFile} />
+        ) : (
+          <a
+            href={paper.pdf}
+            className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-bold text-ink-900 transition-all hover:brightness-90"
+          >
+            <FileText size={15} /> Read the PDF
+          </a>
+        )}
         {paper.sources.map((s) => (
           <SourceLink key={s.href} href={s.href} label={s.label} />
         ))}

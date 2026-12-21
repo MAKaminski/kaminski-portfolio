@@ -32,6 +32,11 @@ export interface LeadForEmail {
   detail?: string;
 }
 
+/** Email-gated papers: slug (sent as the lead's `source`) to title and PDF. */
+const GATED_PAPERS: Record<string, { title: string; file: string }> = {
+  'a-second-look': { title: 'A Second Look', file: '/docs/papers/a-second-look.pdf' },
+};
+
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -88,6 +93,27 @@ function confirmation(lead: LeadForEmail): { subject: string; text: string; html
     };
   }
 
+  if (lead.kind === 'paper') {
+    const paper = GATED_PAPERS[lead.source || ''];
+    const url = paper ? `${SITE}${paper.file}` : `${SITE}/papers`;
+    const text = [
+      `Here is the paper you asked for on michael-kaminski.io${paper ? `: ${paper.title}` : ''}.`,
+      url,
+      `If you want to size it on your own book, grab 15 minutes: ${CALENDLY}`,
+      '— Michael',
+    ];
+    return {
+      subject: paper ? `Michael Kaminski — ${paper.title}` : 'Michael Kaminski — the paper you asked for',
+      text: text.join('\n\n'),
+      html: wrap([
+        esc(text[0]),
+        link(url, url.replace('https://www.', '')),
+        `If you want to size it on your own book, ${link(CALENDLY, 'grab 15 minutes')}.`,
+        '— Michael',
+      ]),
+    };
+  }
+
   const extra = { t: `If it's easier, grab 15 minutes: ${CALENDLY}`, h: `If it's easier, ${link(CALENDLY, 'grab 15 minutes')}.` };
   const first = 'Thanks for reaching out through michael-kaminski.io. I read these myself and reply within one business day.';
   const reply = 'You can also just reply to this email.';
@@ -101,7 +127,7 @@ function confirmation(lead: LeadForEmail): { subject: string; text: string; html
 /** What lands in Michael's inbox. Reply-to is the lead, so replying answers them. */
 function notification(lead: LeadForEmail): { subject: string; text: string; html: string } {
   const label =
-    lead.kind === 'newsletter' ? 'newsletter' : lead.kind === 'resume' ? 'resume request' : `contact / ${lead.intent || 'unknown'}`;
+    lead.kind === 'newsletter' ? 'newsletter' : lead.kind === 'resume' ? 'resume request' : lead.kind === 'paper' ? `paper / ${lead.source || 'unknown'}` : `contact / ${lead.intent || 'unknown'}`;
   const rows: [string, string | undefined][] = [
     ['Email', lead.email],
     ['Kind', lead.kind],

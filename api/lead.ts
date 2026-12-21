@@ -11,7 +11,8 @@
  *                 when the page could read one, so earlier pageviews join up
  *   Lead Received kind, intent, variant, source, page (server-side record)
  *
- * kind is newsletter, contact, or resume (the "email me a copy" field next to the
+ * kind is newsletter, contact, paper (the email gate on a /papers card; `source`
+ * is the paper slug and the confirmation carries the PDF link), or resume (the "email me a copy" field next to the
  * resume download; that confirmation carries the PDF link).
  *
  * `Lead Received` is deliberately a different name from the client's
@@ -29,7 +30,7 @@ import { sendLeadEmails } from './_lib/email';
 import { subscribe } from './_lib/newsletter';
 
 const CAPTURE_HOST = process.env.POSTHOG_CAPTURE_HOST || 'https://us.i.posthog.com';
-const KINDS = new Set(['newsletter', 'contact', 'resume']);
+const KINDS = new Set(['newsletter', 'contact', 'resume', 'paper']);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const str = (v: unknown, max = 300): string | undefined =>
@@ -71,6 +72,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       ? { newsletter_subscribed: true }
       : kind === 'resume'
         ? { resume_requested: true }
+        : kind === 'paper'
+          ? { paper_requested: props.source || true }
         : { contact_intent: props.intent }),
     ...(str(b.detail, 500) ? { contact_detail: str(b.detail, 500) } : {}),
   };

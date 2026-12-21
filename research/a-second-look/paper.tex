@@ -1,0 +1,128 @@
+\documentclass[10pt]{article}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,booktabs,graphicx,caption,hyperref,xcolor,microtype,enumitem,tabularx}
+\hypersetup{colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+\newcommand{\usd}[1]{\$#1}
+
+\title{\textbf{A Second Look:}\\Finding the Good Loans the First Model Turns Away}
+\author{Michael Kaminski\\\small Modular Equity, Atlanta, GA\\\small\texttt{michael@modularequity.com}}
+\date{Technical white paper \quad\textperiodcentered\quad December 21, 2026 \quad\textperiodcentered\quad Preprint, not peer-reviewed}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent A transformer second look on declined applications adds \usd{2.19}M of lifetime income per \usd{90.1}M of applications, a 14.7\% lift, without changing a single approval the existing model makes. The existing model keeps every decision it makes today. A second model re-checks only the applications it declined and approves the ones that look like good borrowers. Because the second model is only used to say yes, no decline ever depends on it, and no new adverse-action reasons are needed. Every figure in this paper comes from a simulated portfolio of 6{,}000 applications with stated pricing assumptions. The method carries over to a real portfolio; the dollar figures will not. The paper is written for heads of credit, risk and compliance who want to size the benefit quickly before committing a team to it.
+\end{abstract}
+
+\section{The problem: every decline is final}
+One model decides every loan, and nobody looks at the declined pile again. In the illustration, 6{,}000 applications request \usd{90.1}M. The standard model, XGBoost on credit bureau data, approves \usd{72.1}M (4{,}800 loans) and declines \usd{18.0}M (1{,}200 loans).
+
+The bureau file describes a borrower's past. It says little about how they handled money over the last few months. Some declined applicants have steady pay, stable balances and no overdrafts, and would have repaid. Each one is interest income the lender never earns.
+
+\section{The method: a second look at the declined pile only}
+The second model never touches an approval. The flow has three steps.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item The standard model scores the application on bureau data and approves or declines, as it does today.
+\item A transformer re-scores each declined application. It reads the bureau fields plus 12 months of cash flow, month by month: payroll deposits, cash advances, insufficient-funds events and minimum balances.
+\item If the transformer ranks the applicant among its approvals, the loan is approved. Otherwise the decline stands, with the standard model's reasons.
+\end{enumerate}
+A transformer suits this job because it reads the sequence itself. It can tell a borrower whose pay stopped three months ago from one whose pay dipped once last spring, where a 12-month average treats the two alike.
+
+\section{What it finds and what it is worth}
+The second look rescues \usd{7.7}M of the \usd{18.0}M declined, and those loans default half as often as the ones it leaves behind (Table~\ref{tab:finds}).
+
+\begin{table}[h]\centering\small
+\caption{The declined pile after the second look. Holdout of 6{,}000 simulated applications.}\label{tab:finds}
+\begin{tabular}{lrrr}\toprule
+Declined pile & Loans & Dollars & Default rate\\\midrule
+Rescued by the second look & 470 & \usd{7.67}M & 18.1\%\\
+Still declined & 730 & \usd{10.35}M & 38.5\%\\\bottomrule
+\end{tabular}\end{table}
+
+The rescued loans earn \usd{2.86}M of interest over their life, after funding cost, and lose \usd{0.67}M to defaults. That nets \usd{2.19}M. Total lifetime income moves from \usd{14.92}M with the standard model alone to \usd{17.11}M, up 14.7\%.
+
+\paragraph{Sizing it on your own book takes three numbers.}
+\begin{equation}
+\underbrace{\usd{18.0}\text{M}}_{\text{dollars declined}}\times\underbrace{42.6\%}_{\text{share rescued}}\times\underbrace{28.5\%}_{\text{net lifetime yield}}=\usd{2.19}\text{M}.
+\end{equation}
+Dollars declined comes from the decline file. The share rescued comes from a back-test of the second model on those declines. Net lifetime yield is interest after funding cost (37.3\% of rescued dollars) minus credit losses (8.7\%). The first number is already known. The other two come from one back-test on historical declines, which is the recommended first step.
+
+\section{Compliance: the second model is only used to say yes}
+Approving more applicants is open today. Declining on the transformer's word is locked.
+
+Regulation B requires a lender to give specific, accurate reasons whenever it takes adverse action, and the CFPB has said that holds for complex models too \cite{cfpb2022}. That splits the two places the models disagree (Table~\ref{tab:regb}).
+
+\begin{table}[h]\centering\small
+\caption{Where the two models disagree, and which stream is used.}\label{tab:regb}
+\begin{tabularx}{\textwidth}{lrrlX}\toprule
+Disagreement & Loans & Dollars & Status & Why\\\midrule
+Standard declines, transformer approves & 470 & \usd{7.67}M & Open today & The loan is approved, so no decline depends on the transformer. Every remaining decline carries the standard model's reasons.\\
+Standard approves, transformer declines & 470 & \usd{6.76}M & Locked & A decline would need feature-level reasons from the transformer. Until those are proven, these loans stay approved.\\\bottomrule
+\end{tabularx}\end{table}
+
+The locked group defaults at 31.7\%, so it is a real loss-reduction opportunity. It stays unused until the reason-code research in Section~\ref{sec:research} is complete.
+
+Two checks still apply to the open stream. Fair-lending testing covers who the second look approves. An approval on different terms than the applicant requested can count as a counteroffer, which brings the notice requirement back. Confirm both with counsel.
+
+\section{Evidence: the second model ranks risk better}
+On the declined pile, the transformer's AUC is 0.702 against 0.613 for the standard model, a 14.5\% relative lift (Table~\ref{tab:auc}). AUC measures how well a model ranks good borrowers above bad ones: 0.50 is a coin flip, 1.00 is perfect.
+
+\begin{table}[h]\centering\small
+\caption{AUC by group, both models scored on the same applicants.}\label{tab:auc}
+\begin{tabular}{lrrrr}\toprule
+Group & Loans & Standard AUC & Transformer AUC & Relative lift\\\midrule
+Standard declines & 1{,}200 & 0.613 & 0.702 & +14.5\%\\
+Standard approvals & 4{,}800 & 0.659 & 0.751 & +13.9\%\\
+All applications & 6{,}000 & 0.724 & 0.785 & +8.3\%\\\bottomrule
+\end{tabular}\end{table}
+
+One finding limits the claim. A gradient-boosted model given 12-month averages of the same cash-flow data ties the transformer on overall AUC (0.785 for both). In this simulation the lift comes from the cash-flow data, and the transformer is one way to use it. The case for the transformer specifically rests on patterns that only order and timing reveal, which this dataset does not yet test.
+
+\section{Research ahead: reason codes for the transformer}\label{sec:research}
+Unlocking the second stream means proving that a transformer's decline can be traced back to specific, accurate, feature-level reasons. A first test on simulated data shows the approach works when the true cause is known.
+
+The method is Integrated Gradients \cite{sundararajan2017}: it splits the transformer's score into a contribution from each input, and the contributions sum to the score. Contributions are then grouped into reason families a notice can state, such as ``payroll deposits stopped in the last 4 months'' (Table~\ref{tab:ig}).
+
+\begin{table}[h]\centering\small
+\caption{Reason-code tests on cases where the true cause was planted.}\label{tab:ig}
+\begin{tabular}{lr}\toprule
+Test & Result\\\midrule
+Contributions sum to the score & Median error 0.08\%\\
+Top reason matches the planted cause & 98.4\% of 442 cases\\
+Planted cause is in the top four reasons & 100\%\\
+Resetting only the top reason reverses the decline & 92.0\% of cases\\\bottomrule
+\end{tabular}\end{table}
+
+These results are on simulated data with simple, separate causes. Real portfolios have overlapping, correlated causes, so the match rate will be lower. The open work is to repeat the test on a real credit dataset with monthly histories, fix and document the comparison baseline, and publish the method for review.
+
+\section{Method, data and assumptions}
+Every figure in this paper comes from a simulation, not a client portfolio.
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{Data.} 30{,}000 simulated applicants with six bureau fields and 12 months of four cash-flow fields. Three risk behaviors were planted in recent months: a payroll stop, a cash-advance spiral and a cluster of insufficient-funds events. Results are reported on a 6{,}000-applicant holdout.
+\item \textbf{Models.} XGBoost on bureau fields as the standard model; a two-layer transformer on bureau fields plus the monthly sequence. Each approves its best-scoring 80\% of applicants.
+\item \textbf{Loans.} Amount scaled to income (average \usd{15{,}019}), a 36- or 60-month term, and an APR from 8.99\% to 24.99\% by credit tier.
+\item \textbf{Economics.} Lifetime income is interest collected to payoff or default, minus a 5\% cost of funds, minus credit losses at 60\% of the balance outstanding at default.
+\item \textbf{Not included.} Operating cost, prepayment, and any deployed result.
+\end{itemize}
+
+\section{Code and repositories}
+The method is built on open-source tools. Two of them carry contributions from this work.
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \href{https://github.com/NVIDIA-NeMo/Automodel}{NVIDIA-NeMo/Automodel} trains the transformer backbone in NVIDIA's transaction foundation model recipe \cite{nvidia2026}. Contribution: \href{https://github.com/NVIDIA-NeMo/Automodel/pull/5361}{PR \#5361} (open), compute region-score offsets in int64.
+\item \href{https://github.com/guillermo-navas-palencia/optbinning}{optbinning} provides scorecards and binning for the standard-model side. Contribution: \href{https://github.com/guillermo-navas-palencia/optbinning/pull/456}{PR \#456} (merged 2026-12-10), a tutorial on reading lift as approval and bad rate.
+\item \href{https://github.com/dmlc/xgboost}{dmlc/xgboost} is the standard model in the illustration.
+\item \href{https://github.com/dllllb/pytorch-lifestream}{pytorch-lifestream} learns self-supervised embeddings on transaction sequences.
+\item \href{https://github.com/pytorch/captum}{pytorch/captum} is a reference implementation of Integrated Gradients.
+\item \href{https://github.com/PriorLabs/TabPFN}{PriorLabs/TabPFN} is a pretrained tabular transformer, a benchmark for static features.
+\end{itemize}
+
+\begin{thebibliography}{9}\small\sloppy
+\bibitem{cfpb2022} Consumer Financial Protection Bureau. \emph{Circular 2022-03: Adverse action notification requirements in connection with credit decisions based on complex algorithms.} May 26, 2022. \url{https://www.consumerfinance.gov/compliance/circulars/circular-2022-03-adverse-action-notification-requirements-in-connection-with-credit-decisions-based-on-complex-algorithms/}
+\bibitem{sundararajan2017} M. Sundararajan, A. Taly, Q. Yan. \emph{Axiomatic Attribution for Deep Networks.} ICML, 2017.
+\bibitem{nvidia2026} NVIDIA. \emph{Build Your Own Transaction Foundation Model for Financial Intelligence.} 2026. \url{https://developer.nvidia.com/blog/build-your-own-transaction-foundation-model-for-financial-intelligence/}
+\end{thebibliography}
+
+\end{document}
