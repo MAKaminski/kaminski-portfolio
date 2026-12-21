@@ -15,7 +15,9 @@ financial model a private-equity board expects and ship the software that runs
 the product. Three successful exits. Roughly $10.8B in transactions led across
 equity, debt, IPO, and divestitures.
 
-I'm open to fractional and full-time work.
+I work with lenders, payments companies and fintechs on two things: decisioning
+(transformer models for underwriting, collections and fraud) and automation (AI
+agents taken through review into production). Decisioning is where I start.
 
 # Career, most recent first
 

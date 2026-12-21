@@ -46,11 +46,11 @@ const AIChatbot: React.FC = () => {
     },
     compensation: {
       keywords: ['salary', 'compensation', 'pay', 'bonus', 'target'],
-      response: "Compensation is best discussed directly, based on the role, scope, and impact. I'm open to fractional or full-time arrangements and lean toward performance-based upside — happy to talk specifics on a call."
+      response: "Pricing is best discussed directly, based on scope and the result you need. I lean toward arrangements tied to measured lift — happy to talk specifics on a call."
     },
     location: {
       keywords: ['location', 'remote', 'atlanta', 'relocation', 'where'],
-      response: "I'm based in Atlanta, GA and prefer local opportunities, but I'm open to relocation for the right role. I'm also comfortable with remote or hybrid work arrangements."
+      response: "I'm based in Atlanta, GA and work with clients remotely and on site."
     },
     industries: {
       keywords: ['industries', 'sectors', 'fintech', 'saas', 'ai', 'target'],

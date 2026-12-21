@@ -88,10 +88,7 @@ function confirmation(lead: LeadForEmail): { subject: string; text: string; html
     };
   }
 
-  const extra =
-    lead.intent === 'recruiter'
-      ? { t: `My resume is at ${SITE}/resume.pdf.`, h: `My resume is at ${link(`${SITE}/resume.pdf`, 'michael-kaminski.io/resume.pdf')}.` }
-      : { t: `If it's easier, grab 15 minutes: ${CALENDLY}`, h: `If it's easier, ${link(CALENDLY, 'grab 15 minutes')}.` };
+  const extra = { t: `If it's easier, grab 15 minutes: ${CALENDLY}`, h: `If it's easier, ${link(CALENDLY, 'grab 15 minutes')}.` };
   const first = 'Thanks for reaching out through michael-kaminski.io. I read these myself and reply within one business day.';
   const reply = 'You can also just reply to this email.';
   return {

@@ -21,9 +21,9 @@ const Contact: React.FC = () => {
           Get in <span className="accent">touch</span>
         </h2>
         <p className="mt-4 text-lg text-white/60">
-          Senior product roles on agent platforms and agent infrastructure: Technical Product Manager, Senior
-          Product Owner, or PM for an agent platform. Fractional and full-time both work, and I can start
-          immediately.
+          Lenders, payments companies and fintechs: tell me what you run today. Decisioning is where I
+          start, with lift on an underwriting, collections or fraud model. Automation is the other half:
+          AI agents that take work out of an operation and still pass security, legal and compliance review.
         </p>
       </div>
 
@@ -52,12 +52,12 @@ const Contact: React.FC = () => {
           </a>
         </li>
         <li className="inline-flex items-center gap-2">
-          <MapPin className="w-4 h-4" /> Atlanta, GA · open to relocation
+          <MapPin className="w-4 h-4" /> Atlanta, GA
         </li>
       </ul>
       <p className="mt-4 text-center text-sm text-white/45">
-        Looking for: teams shipping agents into production, regulated domains where the evidence trail matters,
-        ownership of tools, evals, and approval gates, and performance-based pay with equity.
+        Best fit: a lender or payments company with a model in production and its own data, or an operation
+        in a regulated domain where the evidence trail matters.
       </p>
     </section>
   );

@@ -442,10 +442,11 @@ function homeMarkup({ articles, referrals, projects, totals, about, jobs, ossOrg
     '/',
     `
 <p><a href="#open-source"><strong>Open source:</strong> ${oss.merged} PRs merged to main upstream</a></p>
-<h1>Michael Kaminski — I build AI agents that run in production</h1>
+<h1>Michael Kaminski — credit models and AI agents that run in production</h1>
 ${img(HERO_PORTRAIT, 'Michael Kaminski', 440, 520, true)}
-<p>Agent infrastructure, MCP servers, and eval harnesses inside a regulated lender.
-Python and TypeScript. Atlanta.</p>
+<p>Decisioning and automation for lenders, payments companies and fintechs. Transformer
+models for underwriting, collections and fraud; agents, MCP servers and eval harnesses for
+the work around the decision. Python and TypeScript. Atlanta.</p>
 
 <section id="credit">
 <h2>Transformers for credit decisions</h2>
@@ -469,10 +470,10 @@ ${ossBlock(ossOrgs, ossPulls, { limit: 6 })}
 <p><a href="/open-source">All ${oss.total} pull requests</a></p>
 </section>
 
-<p><strong>What I'm looking for:</strong> senior product roles at the agent layer —
-Technical Product Manager, Senior Product Owner, or PM for an agent platform — at teams
-shipping AI agents into production, especially where the environment is regulated and the
-evidence trail matters. Open to fractional and full-time.</p>
+<p><strong>Who I work with:</strong> lenders, payments companies and fintechs. Decisioning
+first: lift on an underwriting, collections or fraud model, measured against the one in
+production. Automation as well: AI agents that take work out of an operation, in environments
+that are regulated and where the evidence trail matters.</p>
 
 <p>I'm a technical product manager working at the agent layer. I took an AI agent
 capability from prototype through security, legal, and compliance review to production
@@ -899,9 +900,9 @@ function main() {
     write(
       '/',
       {
-        title: 'Michael Kaminski — AI Agents in Production | Atlanta',
+        title: 'Michael Kaminski — AI Agents in Production & Credit Decisioning | Atlanta',
         description:
-          'Michael Kaminski builds AI agents that run in production. Took one from prototype through security, legal, and compliance review at a regulated lender.',
+          'Michael Kaminski builds AI agents that run in production and transformer credit models for lenders. Decisioning and automation, taken through security, legal, and compliance review.',
         type: 'profile',
         crumbs: [{ name: 'Home', path: '/' }],
         jsonLd: reviewLd,
