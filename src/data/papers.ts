@@ -39,11 +39,58 @@ export interface Paper {
    * Rendered as linked marks on the card.
    */
   logos?: string[];
+  /**
+   * Email-gated paper. `pdf` then points at the card on /papers (so every
+   * consumer of `pdf` links to the gate), and `gatedFile` is the real PDF,
+   * shown by PaperGate only after an email is accepted.
+   */
+  gated?: boolean;
+  gatedFile?: string;
 }
 
 // Long-form write-ups with the arithmetic shown. Each PDF is the artifact of
 // record; the essays on /writing are the short version.
 export const papers: Paper[] = [
+  {
+    slug: 'a-second-look',
+    title: 'A Second Look',
+    subtitle: 'Finding the good loans the first credit model turns away',
+    date: '2026-12-21',
+    pages: 4,
+    abstract:
+      'A transformer re-checks only the loans the standard model declined. On a simulated book it adds $2.19M of lifetime income per $90.1M of applications, a 14.7% lift.',
+    pdf: '/papers#a-second-look',
+    gated: true,
+    gatedFile: '/docs/papers/a-second-look.pdf',
+    findings: [
+      {
+        metric: '+$2.19M lifetime income per $90.1M of applications (+14.7%)',
+        detail:
+          'The second look approves $7.67M of the $18.0M the standard model declined. Those loans earn $2.86M of interest after funding cost and lose $0.67M to defaults. Simulated data, stated pricing assumptions.',
+      },
+      {
+        metric: '18.1% vs 38.5%: default rate of rescued loans vs the ones left declined',
+        detail:
+          '470 rescued loans against 730 still declined, on a 6,000-application holdout. The second model reads 12 months of cash flow that the bureau file does not carry.',
+      },
+      {
+        metric: 'Three numbers size it: $18.0M declined × 42.6% rescued × 28.5% net yield',
+        detail:
+          'Dollars declined come from the decline file. The other two come from one back-test of the second model on historical declines.',
+      },
+      {
+        metric: 'Approve-only is open under Regulation B; decline-on-transformer is locked',
+        detail:
+          'No decline depends on the second model, so no new adverse-action reasons are needed. Using it to decline waits on feature-level reason codes: a first test matched the planted cause 98.4% of the time.',
+      },
+    ],
+    sources: [
+      { label: 'NVIDIA-NeMo/Automodel PR #5361', href: 'https://github.com/NVIDIA-NeMo/Automodel/pull/5361' },
+      { label: 'optbinning PR #456', href: 'https://github.com/guillermo-navas-palencia/optbinning/pull/456' },
+      { label: 'CFPB Circular 2022-03', href: 'https://www.consumerfinance.gov/compliance/circulars/circular-2022-03-adverse-action-notification-requirements-in-connection-with-credit-decisions-based-on-complex-algorithms/' },
+    ],
+    tags: ['Credit underwriting', 'Transformers', 'Regulation B', 'XGBoost', 'Reason codes'],
+  },
   {
     slug: 'when-caching-meets-routing',
     title: 'When Caching Meets Routing',
