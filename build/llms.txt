@@ -14,8 +14,10 @@ choice, score, or yes/no with a probability, used as a gate in front of tool cal
 ## Who he is
 
 Michael Kaminski is a technical product manager who builds AI agent infrastructure. He is
-currently Senior Product Owner, Collections & Servicing at Stellantis Financial Services US;
-the AI agent work is scope inside that role, not the title.
+currently a Forward Deployed Engineer at Sirius AI, building transformer credit models,
+next-best-action engines and SAR investigation agents for financial institutions. Before that
+he was Senior Product Owner, Collections & Servicing at Stellantis Financial Services US
+(2025-2026), where the AI agent work was scope inside that role.
 
 What is unusual about him is the combination: he can price a system and he can ship it.
 Before working at the agent layer he spent years in corporate finance and strategy, and he
@@ -34,7 +36,9 @@ Kubernetes clusters.
 
 ## Selected experience
 
-- Stellantis Financial Services — Senior Product Owner, Collections & Servicing (present).
+- Sirius AI — Forward Deployed Engineer (2026–present). Transformer foundation models for
+  credit, fraud and collections; next-best-action; SAR investigation agents.
+- Stellantis Financial Services — Senior Product Owner, Collections & Servicing (2025–2026).
   Owns a voice-AI initiative evaluating multi-agent orchestration options.
 - Google — Agentic Researcher, Engineering, Core PMO (Oct–Dec 2025).
 - Momnt — Tech lead, Credit Analysis & Accounting Engine (2023–2024). Delivery

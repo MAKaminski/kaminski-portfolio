@@ -26,12 +26,21 @@ export type Job = {
 
 export const jobTimeline: Job[] = [
   {
+    company: "Sirius AI",
+    title: "Forward Deployed Engineer",
+    period: "2026 - Present",
+    description: "AI decision systems for banks, payments companies and fintechs, built and run inside the client's environment. Three product lines: custom transformer foundation models for credit, fraud and collections that replace stacks of single-purpose ML models; TRecos, a transformer-based next-best-action engine for product and lending offers; and an agent suite that works suspicious activity report (SAR) investigations through to the drafted narrative.",
+    link: "https://www.siriusai.com/",
+    exit: "Current role",
+    logo: { src: "/images/logos/sirius-ai.webp", width: 102, height: 28 }
+  },
+  {
     company: "Stellantis Financial Services",
     title: "Senior Product Owner",
-    period: "2025 - Present",
-    description: "Product ownership for consumer auto-finance platforms — servicing, payments, and lending systems. The AI agent work sits inside this role: agentic workflow design, custom MCP servers, eval harnesses, and human approval gates on irreversible actions, taken from prototype through security, legal, and compliance review into production.",
+    period: "2025 - 2026",
+    description: "Product ownership for consumer auto-finance platforms — servicing, payments, and lending systems. The AI agent work sat inside this role: agentic workflow design, custom MCP servers, eval harnesses, and human approval gates on irreversible actions, taken from prototype through security, legal, and compliance review into production.",
     link: "https://www.stellantis-fs.com/",
-    exit: "Current role",
+    exit: "Left to build credit decision models at Sirius AI",
     logo: { src: "/images/logos/stellantis-fs.webp", width: 89, height: 28 }
   },
   {

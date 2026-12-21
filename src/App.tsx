@@ -10,6 +10,7 @@ import Cursor from './components/Cursor';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import OpenSource from './components/OpenSource';
+import CreditModels from './components/CreditModels';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import ReferralCarousel from './components/ReferralCarousel';
@@ -142,6 +143,7 @@ function App() {
                           each have their own tab now (/experience, /track-record),
                           because most sessions never scrolled past the hero. */}
                       <Hero />
+                      <CreditModels />
                       <OpenSource placement="home" />
                       <Suspense fallback={<div className="h-64" />}>
                         <HomeTabs />

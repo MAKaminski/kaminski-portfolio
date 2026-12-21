@@ -422,7 +422,7 @@ Independent contributions to public repositories; no affiliation or endorsement 
 <ol>${rows}</ol>`;
 }
 
-function homeMarkup({ articles, referrals, projects, totals, about, jobs, ossOrgs, ossPulls }) {
+function homeMarkup({ articles, referrals, projects, totals, about, jobs, ossOrgs, ossPulls, creditSpecialties, transformerAdopters }) {
   const oss = ossSummary(ossPulls);
   const articleLinks = articles
     .map((a) => `<li><a href="/writing/${esc(a.slug)}">${esc(a.title)}</a> — ${esc(a.description)}</li>`)
@@ -446,6 +446,22 @@ function homeMarkup({ articles, referrals, projects, totals, about, jobs, ossOrg
 ${img(HERO_PORTRAIT, 'Michael Kaminski', 440, 520, true)}
 <p>Agent infrastructure, MCP servers, and eval harnesses inside a regulated lender.
 Python and TypeScript. Atlanta.</p>
+
+<section id="credit">
+<h2>Transformers for credit decisions</h2>
+<p>Credit, payments and collections are sequences of events. Models that read the sequence are
+beating models that read a row of aggregates, and the lenders below have published by how much.</p>
+<dl>${creditSpecialties.map((c) => `<dt>${esc(c.title)}</dt><dd>${esc(c.body)}</dd>`).join('')}</dl>
+<h3>Published results, in each publisher's own metric</h3>
+<ul>${transformerAdopters
+      .map(
+        (t) =>
+          `<li><strong>${esc(t.company)}</strong>: ${esc(t.prefix)}${t.to}${esc(t.suffix)} ${esc(t.metric)}. ${esc(t.note)} <a href="${esc(t.sourceUrl)}" rel="noopener">${esc(t.sourceLabel)}</a>${
+            t.arxivId ? ` · <a href="https://lineage-graph.vercel.app/abs/${esc(t.arxivId)}" rel="noopener">Lineage</a>` : ''
+          }</li>`
+      )
+      .join('')}</ul>
+</section>
 
 <section id="open-source">
 <h2>Open source — merged to main, upstream</h2>
@@ -788,6 +804,8 @@ function main() {
   const areas = loadData('skills.ts', 'export const specializedAreas', 'export const skillCount', { required: true });
   const partners = loadData('partners.ts', 'export const partners', 'export const partnerCount', { required: true });
   const ventureBackers = loadData('ventureInvestors.ts', 'export const ventureBackers', 'export const ventureBackerCount', { required: true });
+  const creditSpecialties = loadData('creditModels.ts', 'export const creditSpecialties', 'export const transformerAdopters', { required: true });
+  const transformerAdopters = loadData('creditModels.ts', 'export const transformerAdopters', 'export const LINEAGE_ORIGIN', { required: true });
   const ossOrgs = loadData('openSource.ts', 'export const ossOrgs', 'export const ossPulls', { required: true });
   const ossPulls = loadData('openSource.ts', 'export const ossPulls', 'export const ossSnapshotDate', { required: true });
   const projects = loadData('projects.ts', 'export const projects', 'export const getProject').sort(
@@ -888,7 +906,7 @@ function main() {
         crumbs: [{ name: 'Home', path: '/' }],
         jsonLd: reviewLd,
       },
-      homeMarkup({ articles, referrals, projects, totals, about, jobs, ossOrgs, ossPulls })
+      homeMarkup({ articles, referrals, projects, totals, about, jobs, ossOrgs, ossPulls, creditSpecialties, transformerAdopters })
     )
   );
 
