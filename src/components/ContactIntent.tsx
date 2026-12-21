@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Calendar, CheckCircle, Download } from 'lucide-react';
+import { ArrowRight, Calendar, CheckCircle } from 'lucide-react';
 import { track } from '../utils/track';
 import { submitLead } from '../utils/lead';
-import ResumeLink from './ResumeLink';
 import {
   getExperimentVariant,
   identifyVisitor,
@@ -152,9 +151,9 @@ const ContactIntent: React.FC = () => {
 
     const detailField =
       variant === 'short_form'
-        ? { placeholder: 'What are you building? (one line)', label: 'What are you building' }
+        ? { placeholder: 'What model do you run today? (one line)', label: 'What model do you run today' }
         : variant === 'email_and_role'
-        ? { placeholder: 'Role link or title', label: 'Role link or title' }
+        ? { placeholder: 'The process you want automated (one line)', label: 'The process you want automated' }
         : null;
 
     return (
@@ -183,20 +182,14 @@ const ContactIntent: React.FC = () => {
     if (!exp) return null;
     const copy = {
       fractional: 'Got it. I reply to these within one business day.',
-      recruiter: "Got it. I'll reply within one business day — here's the resume in the meantime.",
+      recruiter: 'Got it. I reply to these within one business day.',
       reader: "You're on the list. New field notes only, nothing else.",
     }[exp.intent];
     return (
       <div className="text-center space-y-4">
         <CheckCircle className="w-10 h-10 text-emerald-400 mx-auto" />
         <p className="text-white/80">{copy}</p>
-        {exp.intent === 'recruiter' && (
-          <ResumeLink source="Contact Intent" className={primaryBtn}>
-            <Download className="w-5 h-5 mr-2" />
-            Download resume
-          </ResumeLink>
-        )}
-        {exp.intent === 'fractional' && (
+        {exp.intent !== 'reader' && (
           <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" onClick={openCalendar} className="text-accent underline underline-offset-4">
             Or skip the wait and grab 15 minutes
           </a>

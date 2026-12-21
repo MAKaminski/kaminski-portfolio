@@ -41,9 +41,9 @@ const OpenSourcePage = lazy(() => import('./pages/OpenSourcePage'));
 // Floating chat widget: present on every route but not part of first paint.
 const AIChatbot = lazy(() => import('./components/AIChatbot'));
 
-const HOME_TITLE = 'Michael Kaminski — AI Agents in Production | Atlanta';
+const HOME_TITLE = 'Michael Kaminski — AI Agents in Production & Credit Decisioning | Atlanta';
 const HOME_DESCRIPTION =
-  'Michael Kaminski builds AI agents that run in production. Took one from prototype through security, legal, and compliance review at a regulated lender.';
+  'Michael Kaminski builds AI agents that run in production and transformer credit models for lenders. Decisioning and automation, taken through security, legal, and compliance review.';
 
 const RouteFallback: React.FC = () => (
   <div className="min-h-screen flex items-center justify-center text-gray-500">Loading…</div>

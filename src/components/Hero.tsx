@@ -156,9 +156,9 @@ const Hero: React.FC = () => {
                 immediate
                 delay={0.15}
                 lines={[
-                  'I build',
-                  <>AI <span className="accent">agents</span></>,
-                  'that run in production',
+                  <><span className="accent">Credit</span> models</>,
+                  'and AI agents',
+                  'in production',
                 ]}
               />
             </h1>
@@ -169,8 +169,9 @@ const Hero: React.FC = () => {
               animate={{ opacity: 1 }}
               transition={{ duration: 0.6, ease: RILLA_EASE, delay: 0.5 }}
             >
-              Agent infrastructure, MCP servers, and eval harnesses inside a regulated lender.
-              Python and TypeScript. Atlanta.
+              Decisioning and automation for lenders, payments companies and fintechs. Transformer
+              models for underwriting, collections and fraud; agents, MCP servers and eval
+              harnesses for the work around the decision. Python and TypeScript. Atlanta.
             </motion.p>
 
             {/* CTAs */}
@@ -295,7 +296,7 @@ const Hero: React.FC = () => {
               >
                 <Magnetic strength={0.4}>
                   <div className="float-delayed rounded-full bg-accent px-5 py-2 text-sm font-bold text-ink-900 shadow-lg">
-                    Open to fractional &amp; full-time
+                    Credit first. AI first.
                   </div>
                 </Magnetic>
               </motion.div>

@@ -6,8 +6,10 @@ import type { ContactIntent } from './contactExperiments';
  * eventual contact intent share one key and can be compared directly.
  *
  * Expected path, per visitor type:
- *   recruiter  → Start here → /experience → Resume Downloaded → Contact (recruiter)
- *   fractional → Start here → /projects (case study)          → Contact (fractional) / Calendar
+ *   fractional → Start here → #credit                → Contact (decisioning) / Calendar
+ *   recruiter  → Start here → /projects (case study) → Contact (automation) / Calendar
+ * The keys predate the credit-first pitch (fractional = decisioning, recruiter =
+ * automation); they are kept so the PostHog funnels and flags carry on.
  *   reader     → Start here → /writing (article)              → Newsletter Subscribed / Contact (reader)
  *
  * `Path Selected` records the choice; `Home Section Viewed` and pageviews
@@ -24,23 +26,23 @@ export interface VisitorPath {
 
 export const VISITOR_PATHS: VisitorPath[] = [
   {
-    key: 'recruiter',
-    label: "I'm hiring full-time",
-    blurb: 'Twenty years of roles, the deals, and the resume.',
-    cta: 'See experience',
-    href: '/experience',
+    key: 'fractional',
+    label: 'I want better credit decisions',
+    blurb: 'Transformer models for underwriting, collections and fraud.',
+    cta: 'See the credit work',
+    href: '/#credit',
   },
   {
-    key: 'fractional',
-    label: 'I need fractional help',
-    blurb: 'Case studies of agents shipped through review.',
+    key: 'recruiter',
+    label: 'I need work automated',
+    blurb: 'Case studies of AI agents shipped through review.',
     cta: 'See projects',
     href: '/projects',
   },
   {
     key: 'reader',
     label: "I'm here to read",
-    blurb: 'Field notes on agent infrastructure and evals.',
+    blurb: 'Field notes on credit models, agent infrastructure and evals.',
     cta: 'Read the writing',
     href: '/writing',
   },

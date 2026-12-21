@@ -26,8 +26,9 @@ export const CONTACT_EXPERIMENTS: ContactExperiment[] = [
   {
     intent: 'fractional',
     flagKey: 'contact-fractional-ask',
-    label: 'I need fractional help',
-    blurb: 'Agent product, evals, or getting one through review — part-time or project-based.',
+    // Key kept from the old "fractional help" intent so the PostHog flag and funnels carry on.
+    label: 'I want better credit decisions',
+    blurb: 'Lift on an underwriting, collections or fraud model, measured against the one you run today.',
     // control: email + one line on what they are building
     // test: straight to a 15-minute calendar slot, email as the fallback
     control: 'short_form',
@@ -36,10 +37,11 @@ export const CONTACT_EXPERIMENTS: ContactExperiment[] = [
   {
     intent: 'recruiter',
     flagKey: 'contact-recruiter-ask',
-    label: "I'm hiring full-time",
-    blurb: 'Recruiter or hiring manager with a senior product role.',
-    // control: email + role link/title
-    // test: email only, resume handed over on submit
+    // Key kept from the old "hiring full-time" intent so the PostHog flag and funnels carry on.
+    label: 'I need work automated',
+    blurb: 'AI agents, MCP servers and evals for an operation, taken through review into production.',
+    // control: email + one line on the process
+    // test: email only
     control: 'email_and_role',
     test: 'email_only',
   },
@@ -47,7 +49,7 @@ export const CONTACT_EXPERIMENTS: ContactExperiment[] = [
     intent: 'reader',
     flagKey: 'contact-reader-ask',
     label: 'Just send me the field notes',
-    blurb: 'New writing on agent infrastructure when it ships. Nothing else.',
+    blurb: 'New writing on credit models and agent infrastructure when it ships. Nothing else.',
     // control: email field visible immediately
     // test: one-click "keep me posted" first, then the field (micro-commitment)
     control: 'inline_email',
